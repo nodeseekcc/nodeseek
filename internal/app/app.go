@@ -35,8 +35,6 @@ type App struct {
 
 	embeddedTemplates fs.FS
 	tpl               map[string]*template.Template
-	tplNext           map[string]*template.Template // nil when the next UI is not built
-	nextAssets        *nextAssets
 	site              *SiteInfo
 
 	catMu   sync.RWMutex
@@ -73,7 +71,6 @@ func New(cfg *config.Config, db *pgxpool.Pool, rdb *redis.Client, md *markdown.R
 		return nil, err
 	}
 	a.tpl = tpl
-	a.initNext()
 	a.site = &SiteInfo{
 		Name: cfg.SiteName, Host: cfg.SiteHost, Twitter: cfg.Twitter,
 		HeadExtra: template.HTML(cfg.HeadExtra), BodyExtra: template.HTML(cfg.BodyExtra),
@@ -161,7 +158,6 @@ func (a *App) Handler() http.Handler {
 	r.Use(a.recoverer)
 	r.Use(a.ipBanMiddleware)
 	r.Use(a.sessionMiddleware)
-	r.Use(a.uiToggle)
 
 	// static files
 	pub := http.Dir(a.cfg.PublicDir)
@@ -310,10 +306,6 @@ func (a *App) apiRoutes(r chi.Router) {
 	r.Get("/fans/{type}", a.auth(a.apiFansList))
 
 	// content
-	r.Post("/next/preview", a.auth(a.apiNextPreview))
-	r.Get("/next/stickers", a.apiNextStickers)
-	r.Post("/next/otp/begin", a.auth(a.apiNextOtpBegin))
-	r.Post("/next/otp/confirm", a.auth(a.apiNextOtpConfirm))
 	r.Post("/content/new-discussion", a.auth(a.apiNewDiscussion))
 	r.Post("/content/new-comment", a.auth(a.apiNewComment))
 	r.Post("/content/edit-discussion", a.auth(a.apiEditDiscussion))

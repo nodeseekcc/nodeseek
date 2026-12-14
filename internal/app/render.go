@@ -146,7 +146,6 @@ type Page struct {
 	FooterFriends           []FriendLink
 	Year                    int
 	Data                    any
-	Next                    *nextView
 
 	cfg pageConfig
 }
@@ -317,9 +316,5 @@ func (a *App) render(w http.ResponseWriter, r *http.Request, name, entry string,
 }
 
 func (a *App) renderPage(w http.ResponseWriter, r *http.Request, name string, p *Page) {
-	if a.nextUI(r) && a.tplNext[name] != nil {
-		a.renderNext(w, r, name, p)
-		return
-	}
 	a.render(w, r, name, "layout", p, 0)
 }

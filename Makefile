@@ -1,15 +1,11 @@
 GO ?= go
 BIN := bin/nodeseek
 
-.PHONY: build run test vet up down docker seed seed-clean frontend-next check-assets
+.PHONY: build run test vet up down docker seed seed-clean check-assets
 
 # The frontend assets of the original site must be in web/public (see README).
 check-assets:
 	sha256sum -c --quiet web/frontend-assets.sha256
-
-# Builds the rewritten UI (web/frontend) into web/public/static/next.
-frontend-next:
-	cd web/frontend && npm ci && npm run build
 
 build:
 	$(GO) build -o $(BIN) ./cmd/server

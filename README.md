@@ -1,4 +1,6 @@
-# NodeSeek
+# NodeSeek（原版前端分支）
+
+> 这是 `classic` 分支：保持原站的界面，使用原站前端打包文件。仓库默认的 [`main`](../../tree/main) 分支是重写的新版前端（服务端渲染 + TypeScript），不需要任何原站文件。两个分支的接口和数据库一致，可以共用同一个数据库，随时切换。
 
 NodeSeek 风格论坛的服务端，使用 Go、PostgreSQL 和 Redis 重写。服务端按原站前端的要求输出同样的 HTML 骨架、`window.__config__` 和 JSON 接口，原站前端打包文件（Vue 2 / Vite）不做修改即可运行。
 

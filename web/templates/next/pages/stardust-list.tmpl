@@ -1,6 +1,0 @@
-{{define "main"}}<section class="card" data-page="stardust"{{with .User}} data-me="{{.ID}}"{{end}}>
-<div class="card-head"><h1>星辰账簿</h1>{{with .User}}<span class="badge badge-brand">星辰 {{.Stardust}}</span>{{end}}</div>
-<p class="card-body hint">星辰是用户之间互相赠送的荣誉积分。所有星辰记录都是公开的。</p>
-<div class="table-wrap"><table class="ledger"><thead><tr><th>时间</th><th>类型</th><th>对方</th><th class="num">变动</th><th class="num">余额</th></tr></thead><tbody data-rows><tr><td colspan="5" class="empty">加载中…</td></tr></tbody></table></div>
-<div class="more-row" data-more hidden><button class="btn btn-sm" type="button">加载更多</button></div>
-</section>{{end}}

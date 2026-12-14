@@ -1,9 +1,0 @@
-{{define "main"}}<section class="card" data-page="invite">
-<div class="card-head"><h1>邀请好友</h1>{{with .User}}<span class="badge badge-brand">鸡腿 {{.Coin}}</span>{{end}}</div>
-<div class="card-body form">
-<p class="hint">邀请码可以送给朋友用于注册。每个邀请码只能使用一次。</p>
-<div class="invite-buy"><button class="btn btn-primary" type="button" data-buy>购买邀请码</button><span class="hint" data-cost></span></div>
-</div>
-<div class="table-wrap"><table class="ledger"><thead><tr><th>邀请码</th><th>状态</th><th>生成时间</th><th></th></tr></thead><tbody data-rows><tr><td colspan="4" class="empty">加载中…</td></tr></tbody></table></div>
-<nav class="pager" data-pager aria-label="分页" hidden></nav>
-</section>{{end}}

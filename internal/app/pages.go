@@ -40,7 +40,7 @@ func (a *App) pageMounted(pageType, title, mountID, script string, slot int, noi
 			p.Description = "NodeSeek的通知中心，展示私信，@消息，和回复主题"
 		}
 		p.script(script)
-		a.renderPage(w, r, a.renderName(r, pageType, "blank"), p)
+		a.renderPage(w, r, "blank", p)
 	}
 }
 
@@ -48,10 +48,6 @@ func (a *App) pageSpace(w http.ResponseWriter, r *http.Request) {
 	uid, err := strconv.ParseInt(chi.URLParam(r, "uid"), 10, 64)
 	if err != nil {
 		expressNotFound(w, r)
-		return
-	}
-	if a.nextUI(r) {
-		a.pageSpaceNext(w, r, uid)
 		return
 	}
 	p := a.newPage(r, "space", a.cfg.SiteName+"-用户空间")
@@ -84,7 +80,7 @@ func (a *App) pageMember(w http.ResponseWriter, r *http.Request) {
 	p := a.newPage(r, "findUser", a.cfg.SiteName)
 	p.MountID, p.MountSlot, p.NoIndex = "findUser-mount", 4, true
 	p.script("findUser.d68fdf0338bda5865009.js")
-	a.renderPage(w, r, a.renderName(r, "findUser", "blank"), p)
+	a.renderPage(w, r, "blank", p)
 }
 
 // pageLeftMounted: three-column pages with a Vue app inside #nsk-body-left.
@@ -95,7 +91,7 @@ func (a *App) pageLeftMounted(pageType, title, mountID, script string, slot int)
 		p.L.EditorModules = true
 		p.MountID, p.LeftMountSlot = mountID, slot
 		p.script(script)
-		a.renderPage(w, r, a.renderName(r, pageType, "blank"), p)
+		a.renderPage(w, r, "blank", p)
 	}
 }
 
@@ -106,7 +102,7 @@ func (a *App) pageAuthLeft(pageType, title string) http.HandlerFunc {
 		p := a.newPage(r, pageType, title)
 		p.threeCol(a, r)
 		p.L.EditorModules = true
-		a.renderPage(w, r, a.renderName(r, pageType, "blank"), p)
+		a.renderPage(w, r, "blank", p)
 	}
 }
 
@@ -118,7 +114,7 @@ func (a *App) pageFrame(pageType, title string, noindex bool) http.HandlerFunc {
 		if pageType == "setting" {
 			p.Description = "设置中心"
 		}
-		a.renderPage(w, r, a.renderName(r, pageType, "blank"), p)
+		a.renderPage(w, r, "blank", p)
 	}
 }
 
@@ -168,10 +164,6 @@ func (a *App) pageProviders(w http.ResponseWriter, r *http.Request) {
 func (a *App) pageLucky(w http.ResponseWriter, r *http.Request) {
 	p := a.newPage(r, "lucky", a.cfg.SiteName+"-抽奖程序")
 	p.Description = a.cfg.SiteName + "抽奖程序"
-	if a.nextUI(r) && a.tplNext["lucky"] != nil {
-		a.renderNext(w, r, "lucky", p)
-		return
-	}
 	a.render(w, r, "lucky", "lucky", p, 0)
 }
 

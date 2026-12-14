@@ -20,10 +20,9 @@ type Config struct {
 	RedisPass   string
 	RedisDB     int
 
-	SiteURL         string // public base URL, e.g. https://www.example.com
-	SiteName        string
-	SiteDescription string
-	SiteHost        string // derived from SiteURL
+	SiteURL  string // public base URL, e.g. https://www.example.com
+	SiteName string
+	SiteHost string // derived from SiteURL
 
 	CookieSecure bool
 	SessionTTL   time.Duration
@@ -123,7 +122,6 @@ func Load() *Config {
 		RedisDB:           envInt("REDIS_DB", 0),
 		SiteURL:           strings.TrimRight(env("SITE_URL", "http://localhost:8080"), "/"),
 		SiteName:          env("SITE_NAME", "NodeSeek"),
-		SiteDescription:   env("SITE_DESCRIPTION", ""),
 		CookieSecure:      envBool("COOKIE_SECURE", false),
 		SessionTTL:        time.Duration(envInt("SESSION_DAYS", 30)) * 24 * time.Hour,
 		TurnstileSiteKey:  env("TURNSTILE_SITEKEY", ""),
