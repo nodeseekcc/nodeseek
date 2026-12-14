@@ -1,6 +1,6 @@
 # NodeSeek（原版前端分支）
 
-> 这是 `classic` 分支：保持原站的界面，使用原站前端打包文件。仓库默认的 [`main`](../../tree/main) 分支是重写的新版前端（服务端渲染 + TypeScript），不需要任何原站文件。两个分支的接口和数据库一致，可以共用同一个数据库，随时切换。
+> 这是 `classic` 分支：保持原站的界面，使用原站前端打包文件。仓库默认的 [`main`](../../tree/main) 分支是重写的新版前端（服务端渲染 + TypeScript），不需要任何原站文件。两个分支的接口和数据库一致，可以共用同一个数据库，也可以同时部署、让每个用户自己选择界面（见 `main` 分支的 [deploy/README.md](../../blob/main/deploy/README.md#同时提供两套界面)）。
 
 NodeSeek 风格论坛的服务端，使用 Go、PostgreSQL 和 Redis 重写。服务端按原站前端的要求输出同样的 HTML 骨架、`window.__config__` 和 JSON 接口，原站前端打包文件（Vue 2 / Vite）不做修改即可运行。
 
@@ -143,6 +143,8 @@ Caddy（HTTPS，自动申请证书）→ app → PostgreSQL + Redis
 | `CONTACT_EMAIL`、`TELEGRAM_*`、`TWITTER`、`FRIEND_SITE_*` | 空 | 页脚的联系方式和友站链接。友站链接为空时不显示 |
 | `ABOUT_POST`、`TERMS_POST` 等 `*_POST` | 原站帖子编号 | 页脚「关于」「条款」等链接指向的帖子 |
 | `PAYMENT_ORIGINS` | 空 | 允许打开星辰支付弹窗的其他来源 |
+| `UI_SWITCH` | `false` | 同时部署新版和经典界面时设为 `true`，页面上会显示切换入口，见 [`main` 分支的 deploy/README.md](../../blob/main/deploy/README.md#同时提供两套界面) |
+| `BACKGROUND_JOBS` | `true` | 是否运行后台任务（浏览量写回、搜索索引、AI 审核队列、NodeSeek 同步）。同时部署两套界面时，第二个容器设为 `false` |
 
 站点级设置（自定义 CSS、节日 CSS、是否仅限邀请注册、风控和 AI 配置）保存在数据库中，在控制台修改。
 

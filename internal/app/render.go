@@ -103,6 +103,7 @@ type SiteInfo struct {
 	CopyrightStart                        int
 	FriendSite                            *FriendSite
 	LoaderJS                              string // entry bundle path, see prepareTurnstileAsset
+	UISwitch                              bool
 }
 
 type NewMember struct {

@@ -14,6 +14,9 @@ type Config struct {
 	NodeSeekSync     bool
 	NodeSeekInterval time.Duration
 
+	UISwitch       bool // show the switch between the rewritten and the classic frontend
+	BackgroundJobs bool // false on the second container of a side-by-side setup
+
 	Listen      string
 	DatabaseURL string
 	RedisAddr   string
@@ -115,6 +118,8 @@ func Load() *Config {
 		WarpProxy:         strings.TrimSpace(os.Getenv("WARP_PROXY")),
 		NodeSeekSync:      envBool("NODESEEK_SYNC", true),
 		NodeSeekInterval:  time.Duration(max(60, envInt("NODESEEK_INTERVAL_SECONDS", 180))) * time.Second,
+		UISwitch:          envBool("UI_SWITCH", false),
+		BackgroundJobs:    envBool("BACKGROUND_JOBS", true),
 		Listen:            env("LISTEN", ":8080"),
 		DatabaseURL:       env("DATABASE_URL", "postgres://nodeseek:nodeseek@127.0.0.1:5432/nodeseek?sslmode=disable"),
 		RedisAddr:         env("REDIS_ADDR", "127.0.0.1:6379"),
