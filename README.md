@@ -5,7 +5,7 @@ NodeSeek 风格论坛的服务端，使用 Go、PostgreSQL 和 Redis 重写。�
 ## 功能
 
 - **社区**：版块、主题与楼层、点赞与点踩、收藏、关注、屏蔽、私信、回复和 @ 提醒、投票、抽奖楼层、签到、等级、鸡腿与星辰经济体系、邀请码。
-- **Markdown**：在内嵌的 goja 运行时中执行 markdown-it 13 和原站插件（表情贴纸、提及、链接改写、提示块、代码高亮），输出与编辑器预览逐字节一致。
+- **Markdown**：纯 Go 实现（goldmark + chroma），兼容原站语法：表情贴纸、@ 提及、站内链接改写、提示块和代码高亮。所有输出经过 XSS 测试，不允许原始 HTML。
 - **全文搜索**：基于 PostgreSQL 全文检索，不依赖扩展。服务端自行分词（中日韩文字按单字和双字切分），支持 `a b`、`a OR b`、`-a`。
 - **管理控制台**（`/control`）：概览、审核队列、帖子和评论管理、用户管理、版块、友链、商家、广告、操作日志。版主在帖子内另有「管理」菜单，所有操作都写入公开的处理记录（`/ruling`）。
 - **风控**：敏感词（拦截、送审、替换）、链接数量限制、重复内容、发帖间隔、新账户限制、注册频率、邮箱域名黑白名单、登录失败限制、IP 和 CIDR 封禁。
@@ -19,10 +19,9 @@ NodeSeek 风格论坛的服务端，使用 Go、PostgreSQL 和 Redis 重写。�
 
 ```bash
 make check-assets   # 核对文件是否齐全且版本一致
-make frontend       # 从前端打包文件中提取服务端渲染用的 Markdown 插件
 ```
 
-`make frontend` 会生成 `internal/markdown/js/nsk_markdown.js`。没有这个文件时程序仍能编译，但启动时会报错退出。Docker 构建会自动执行这一步。
+表情贴纸放在 `web/public/static/image/sticker/<分组>/` 下，例如 `xhj/001.png` 对应 `:xhj001:`。缺少某个贴纸时，对应代码按原文显示。
 
 仓库中自带的前端文件：管理控制台（`web/public/static/admin/`）、帖内管理菜单（`static/js/admin-panel.js`）、举报（`static/js/report.js`）、站点图标（`static/image/brand/`），以及开源的 Pure CSS 和 markdown-it。
 
@@ -161,12 +160,11 @@ make vet
 | `cmd/import-discourse` | Discourse 导入工具 |
 | `internal/config` | 环境变量配置 |
 | `internal/db` | 连接池和内嵌的数据库迁移 |
-| `internal/markdown` | 在 goja 中运行的 Markdown 渲染器 |
+| `internal/markdown` | Markdown 渲染器（goldmark + chroma） |
 | `internal/app` | 页面、接口、会话、经济体系、控制台、搜索、风控、举报和 AI |
 | `web/templates` | 页面模板（`html/template`） |
 | `web/public` | 静态文件（原站前端资源需自行放入） |
 | `deploy` | 生产环境的 Compose、Caddy 和 WARP 配置 |
-| `scripts` | 构建辅助脚本 |
 
 ## 许可证
 

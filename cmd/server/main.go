@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
@@ -36,7 +37,7 @@ func main() {
 	}
 	defer rdb.Close()
 
-	md, err := markdown.New([]string{cfg.SiteHost}, 0)
+	md, err := markdown.New([]string{cfg.SiteHost}, 0, markdown.WithStickerDir(filepath.Join(cfg.PublicDir, "static", "image", "sticker")))
 	if err != nil {
 		log.Fatalf("markdown: %v", err)
 	}

@@ -24,6 +24,17 @@ function initPage(): void {
   if (document.getElementById('thread-data')) void import('./pages/thread').then((m) => m.initThread())
 }
 
+declare global {
+  interface Window {
+    resizeIframe?: (el: HTMLIFrameElement) => void
+  }
+}
+
+// Embedded bilibili players call resizeIframe(this) on load; keep them 16:9.
+window.resizeIframe = (el) => {
+  el.style.height = `${Math.round((el.clientWidth * 9) / 16)}px`
+}
+
 initTheme()
 initSearchToggle()
 initPage()
