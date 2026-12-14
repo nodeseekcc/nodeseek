@@ -1,20 +1,5 @@
 /bin/
 .env
 
-# Frontend assets from the original site are not distributed with this
-# repository. Deployers copy them in; web/frontend-assets.sha256 lists them.
-/web/public/*
-!/web/public/static/
-/web/public/static/*
-!/web/public/static/admin/
-!/web/public/static/css/
-!/web/public/static/image/
-/web/public/static/image/*
-!/web/public/static/image/brand/
-!/web/public/static/js/
-/web/public/static/js/*
-!/web/public/static/js/admin-panel.js
-!/web/public/static/js/report.js
-!/web/public/static/js/ns-claim.js
-!/web/public/static/js/markdown-it.min.*.js
-
+# Build output of the rewritten frontend on the main branch.
+/web/public/static/next/

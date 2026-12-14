@@ -1,0 +1,188 @@
+<!doctype html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>跳转提醒</title>
+</head>
+
+<style>
+    :root{
+        --fade-color: #555;
+    }
+    body {
+        text-align: center;
+        padding-top: 100px;
+        height: 100vh;
+        box-sizing: border-box;
+        overflow: hidden;
+        background-color:hsla(326,100%,50%,1);
+        background-image:
+        radial-gradient(at 40% 20%, hsla(28,73%,62%,1) 0px, transparent 50%),
+        radial-gradient(at 80% 0%, hsla(189,73%,62%,1) 0px, transparent 50%),
+        radial-gradient(at 0% 50%, hsla(355,73%,62%,1) 0px, transparent 50%),
+        radial-gradient(at 80% 50%, hsla(340,73%,62%,1) 0px, transparent 50%),
+        radial-gradient(at 0% 100%, hsla(22,73%,62%,1) 0px, transparent 50%),
+        radial-gradient(at 80% 100%, hsla(242,73%,62%,1) 0px, transparent 50%),
+        radial-gradient(at 0% 0%, hsla(343,73%,62%,1) 0px, transparent 50%);
+    }
+
+    .content {
+        margin: auto;
+        background-color: rgba(255, 255, 255, 0.6);
+        backdrop-filter: blur(36px) saturate(150%);
+        background-size: 100%;
+        padding: 10px 50px 10px 50px;
+        border-radius: 28px;
+        font-family: 'Comfortaa', 'Noto Sans', sans-serif;
+        max-width: 520px;
+    }
+
+    @media screen and (max-width: 500px) {
+        .content {
+            padding: 10px 20px;
+        }
+    }
+
+    body {
+        font: 20px Helvetica, sans-serif;
+        color: #333;
+    }
+
+    article {
+        display: block;
+        text-align: left;
+        width: 75%;
+        min-width: 300px;
+        margin: 0 auto;
+    }
+    
+    @media screen and (max-width: 500px) {
+        article {
+            width: auto;
+            margin-left:20px;
+            margin-right:20px;
+        }
+    }
+
+    a:hover {
+        color: #333;
+        text-decoration: none;
+    }
+
+    .btn {
+        display: inline-block;
+        font-family: Roboto, sans-serif;
+        font-weight: 0;
+        font-size: 14px;
+        color: #fff;
+        background-color: #0066CC;
+        padding: 10px 30px;
+        border: 2px solid #0066cc;
+        box-shadow: rgb(0, 0, 0) 0px 0px 0px 0px;
+        border-radius: 50px;
+        transition: 1000ms;
+        transform: translateY(0);
+        flex-direction: row;
+        align-items: center;
+        cursor: pointer;
+    }
+
+    .btn:hover {
+
+        transition: 1000ms;
+        padding: 10px 50px;
+        transform: translateY(-0px);
+        background-color: #fff;
+        color: #0066cc;
+        border: solid 2px #0066cc;
+    }
+    #link{
+        word-break: break-all;
+    }
+</style>
+
+<article>
+    <div class="background">
+        <div class="content">
+            <h2>跳转提醒</h2>
+            <p>
+                即将离开本网站，点击后跳转到<br>
+                <a id="link" href="#"></a>
+            </p>
+            <div style="text-align: right;">
+                <button class="btn">立即跳转</button>
+            </div>
+        </div>
+    </div>
+</article>
+
+<script>
+    const whiteList = [
+        'github.com',
+        'gitlab.com',
+        'docker.com',
+        'mozilla.org',
+        'stackoverflow.com',
+        't.me',
+        'bilibili.com',
+        'youtube.com',
+        'twitter.com',
+        'facebook.com',
+        'wikipedia.org',
+        'google.com',
+        'nodeseek.com',
+        'nodehatch.com',
+        'namatra.de',
+        'deepflood.com',
+        'nodequality.com',
+    ]
+
+    function inWhiteList(target) {
+        const parsed = new URL(target)
+        const temp = parsed.hostname.split('.')
+        const domain = temp.slice(temp.length - 2).join('.')
+        return whiteList.indexOf(domain) !== -1
+    }
+
+    function removeDmitAff(url) {
+        try {
+            const u = new URL(url);
+
+            if (u.hostname === 'dmit.io' || u.hostname.endsWith('.dmit.io')) {
+            u.searchParams.delete('aff');
+            }
+
+            return u.toString();
+        } catch {
+            return url;
+        }
+    }
+
+    (function () {
+        const link = document.getElementById('link')
+        if (!link) {
+            return
+        }
+
+        const parsed = new URL(location)
+        const to = decodeURIComponent(parsed.searchParams.get('to'))
+        let toParsed = new URL(to)
+        if(toParsed.protocol !== 'http:' && toParsed.protocol !== 'https:'){
+            link.innerText = `跳转地址错误`
+            return
+        }
+
+        link.href = removeDmitAff(to)
+        link.innerText = to;
+        link.setAttribute('rel', 'noopener external nofollow noreferrer')
+        document.querySelector('.btn').addEventListener('click', () => {
+            location = removeDmitAff(to)
+        })
+        if(inWhiteList(to)){
+            location = to
+        }
+    })();
+</script>

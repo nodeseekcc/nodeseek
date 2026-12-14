@@ -17,19 +17,19 @@ NodeSeek 风格论坛的服务端，使用 Go、PostgreSQL 和 Redis 重写。�
 
 ## 前端资源
 
-本仓库**不包含**原站的前端资源，包括 JS 和 CSS 打包文件、表情贴纸、图标和字体。构建和部署前，请把它们放到 `web/public` 下与原站相同的路径。所需文件及其 SHA-256 列在 [`web/frontend-assets.sha256`](web/frontend-assets.sha256)，放好后执行：
+本分支已包含原站的前端资源，放在 `web/public` 下与原站相同的路径：JS 和 CSS 打包文件、表情贴纸、图标和字体，克隆后即可构建运行。这些文件取自原站，未做修改，其 SHA-256 列在 [`web/frontend-assets.sha256`](web/frontend-assets.sha256)：
 
 ```bash
-make check-assets   # 核对文件是否齐全且版本一致
+make check-assets   # 核对文件是否齐全且未被改动
 ```
 
 表情贴纸放在 `web/public/static/image/sticker/<分组>/` 下，例如 `xhj/001.png` 对应 `:xhj001:`。缺少某个贴纸时，对应代码按原文显示。
 
-仓库中自带的前端文件：管理控制台（`web/public/static/admin/`）、帖内管理菜单（`static/js/admin-panel.js`）、举报（`static/js/report.js`）、站点图标（`static/image/brand/`），以及开源的 Pure CSS 和 markdown-it。
+本项目自己编写的前端文件：管理控制台（`web/public/static/admin/`）、帖内管理菜单（`static/js/admin-panel.js`）、举报（`static/js/report.js`）、站点图标（`static/image/brand/`）。另有开源的 Pure CSS 和 markdown-it。
 
 ## 本地运行
 
-需要 Docker。准备好前端资源后：
+需要 Docker：
 
 ```bash
 cp .env.example .env
@@ -64,7 +64,7 @@ Caddy（HTTPS，自动申请证书）→ app → PostgreSQL + Redis
                                  └→ WARP 网关（应用的唯一出站通道）
 ```
 
-1. **构建镜像**。在放好前端资源的机器上执行：
+1. **构建镜像**：
 
    ```bash
    docker build -t nodeseek:latest .
@@ -149,7 +149,7 @@ Caddy（HTTPS，自动申请证书）→ app → PostgreSQL + Redis
 ## 开发
 
 ```bash
-make test   # 单元测试；缺少前端资源时，Markdown 测试会跳过
+make test   # 单元测试
 make vet
 ```
 
@@ -165,9 +165,9 @@ make vet
 | `internal/markdown` | Markdown 渲染器（goldmark + chroma） |
 | `internal/app` | 页面、接口、会话、经济体系、控制台、搜索、风控、举报和 AI |
 | `web/templates` | 页面模板（`html/template`） |
-| `web/public` | 静态文件（原站前端资源需自行放入） |
+| `web/public` | 静态文件，包括原站前端资源 |
 | `deploy` | 生产环境的 Compose、Caddy 和 WARP 配置 |
 
 ## 许可证
 
-本项目代码以 [MIT](LICENSE) 许可证发布。仓库内的 markdown-it（MIT）和 Pure CSS（BSD）沿用各自的许可证。原站前端资源不属于本项目，也不在本许可证范围内。
+本项目代码以 [MIT](LICENSE) 许可证发布。仓库内的 markdown-it（MIT）和 Pure CSS（BSD）沿用各自的许可证。`web/frontend-assets.sha256` 所列的原站前端资源（JS、CSS、贴纸、图片和字体）来自 NodeSeek 原站，版权归原作者所有，不在本许可证范围内。

@@ -3,7 +3,7 @@ BIN := bin/nodeseek
 
 .PHONY: build run test vet up down docker seed seed-clean check-assets
 
-# The frontend assets of the original site must be in web/public (see README).
+# Verify the frontend assets of the original site are present and unmodified.
 check-assets:
 	sha256sum -c --quiet web/frontend-assets.sha256
 
