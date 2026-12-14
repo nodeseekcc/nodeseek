@@ -30,6 +30,8 @@
 	vars upstream app:8080
 	@classic header_regexp Cookie (^|[;\s])ui=classic(;|$)
 	vars @classic upstream app-classic:8080
+	# /sw.js differs between the two interfaces: keep it out of CDN caches.
+	header /sw.js >Cache-Control "no-store, private"
 	# attachments imported from Discourse
 	handle /uploads/* {
 		root * /srv
