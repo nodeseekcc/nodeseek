@@ -2,6 +2,7 @@ import './styles/base.css'
 import './styles/layout.css'
 import './styles/components.css'
 import './styles/prose.css'
+import './styles/inbox.css'
 import { initTheme } from './lib/theme'
 import { refreshTimes } from './lib/time'
 
@@ -22,6 +23,10 @@ function initPage(): void {
   const compose = document.querySelector<HTMLFormElement>('form[data-compose=discussion]')
   if (compose) void import('./pages/compose').then((m) => m.initCompose(compose))
   if (document.getElementById('thread-data')) void import('./pages/thread').then((m) => m.initThread())
+  if (document.querySelector('.inbox')) void import('./pages/inbox').then((m) => m.initInbox())
+  if (document.querySelector('.settings')) void import('./pages/settings').then((m) => m.initSettings())
+  const follow = document.querySelector<HTMLButtonElement>('[data-follow]')
+  if (follow) void import('./pages/profile').then((m) => m.initFollow(follow))
 }
 
 declare global {

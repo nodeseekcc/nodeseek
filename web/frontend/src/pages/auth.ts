@@ -2,57 +2,17 @@ import { api, errText } from '../lib/api'
 import { $, afterAuthURL, busy, formError } from '../lib/dom'
 import { Captcha } from '../lib/turnstile'
 import { toast } from '../lib/toast'
+import { emailRe, wireSendCode } from '../lib/sendcode'
 
 const val = (form: HTMLFormElement, name: string): string =>
   ((form.elements.namedItem(name) as HTMLInputElement | null)?.value ?? '').trim()
 
-const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const userRe = /^[\p{Script=Han}A-Za-z0-9-]{2,15}$/u
 const passRe = /^[A-Za-z0-9._-]{6,18}$/
 
 function done(redirect?: string): void {
   const to = afterAuthURL()
   location.href = to !== '/' ? to : redirect || '/'
-}
-
-/** Wires the "发送验证码" button with a 60s cooldown. */
-function wireSendCode(form: HTMLFormElement, captcha: Captcha): void {
-  const btn = $<HTMLButtonElement>('[data-send-code]', form)
-  if (!btn) return
-  const label = btn.textContent || '发送验证码'
-  btn.addEventListener('click', async () => {
-    const email = val(form, 'email')
-    if (!emailRe.test(email)) {
-      formError(form, '请输入正确的邮箱地址')
-      return
-    }
-    formError(form, '')
-    try {
-      await busy(btn, async () => {
-        const token = await captcha.token()
-        try {
-          await api('/api/email', { email, mode: btn.dataset.sendCode, token })
-        } finally {
-          captcha.reset()
-        }
-      })
-    } catch (e) {
-      formError(form, errText(e))
-      return
-    }
-    toast('验证码已发送，请查收邮件')
-    let left = 60
-    btn.disabled = true
-    const t = setInterval(() => {
-      btn.textContent = `${--left} 秒后重发`
-      if (left <= 0) {
-        clearInterval(t)
-        btn.disabled = false
-        btn.textContent = label
-      }
-    }, 1000)
-    btn.textContent = `${left} 秒后重发`
-  })
 }
 
 function signIn(form: HTMLFormElement, captcha: Captcha): void {

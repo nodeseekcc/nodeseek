@@ -354,5 +354,6 @@ export class Editor {
 export function mountEditor(root: ParentNode): Editor | null {
   const host = $('[data-editor]', root)
   if (!host) return null
-  return new Editor(host, { draft: host.dataset.draft, rows: host.closest('[data-compose=discussion]') ? 14 : 5 })
+  const src = host.dataset.valueFrom ? (document.getElementById(host.dataset.valueFrom) as HTMLTextAreaElement | null) : null
+  return new Editor(host, { draft: host.dataset.draft, value: src?.value, rows: host.closest('[data-compose=discussion]') ? 14 : 5 })
 }

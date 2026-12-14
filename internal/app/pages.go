@@ -40,7 +40,7 @@ func (a *App) pageMounted(pageType, title, mountID, script string, slot int, noi
 			p.Description = "NodeSeek的通知中心，展示私信，@消息，和回复主题"
 		}
 		p.script(script)
-		a.renderPage(w, r, "blank", p)
+		a.renderPage(w, r, a.renderName(r, pageType, "blank"), p)
 	}
 }
 
@@ -95,7 +95,7 @@ func (a *App) pageLeftMounted(pageType, title, mountID, script string, slot int)
 		p.L.EditorModules = true
 		p.MountID, p.LeftMountSlot = mountID, slot
 		p.script(script)
-		a.renderPage(w, r, "blank", p)
+		a.renderPage(w, r, a.renderName(r, pageType, "blank"), p)
 	}
 }
 

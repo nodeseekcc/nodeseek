@@ -62,8 +62,9 @@ var nextFuncs = template.FuncMap{
 		}
 		return out
 	},
-	"iso":  isoTime,
-	"date": func(t time.Time) string { return t.In(cst).Format("2006-01-02") },
+	"iso":   isoTime,
+	"date":  func(t time.Time) string { return t.In(cst).Format("2006-01-02") },
+	"stamp": func(t time.Time) string { return t.In(cst).Format("2006-01-02 15:04") },
 }
 
 func dict(kv ...any) map[string]any {
@@ -180,6 +181,10 @@ type nextView struct {
 	Cats           []Category  // categories the viewer may post in
 	MaxRank        int
 	InviteRequired bool
+
+	// phase 3
+	Notify   *notifyView
+	Settings *settingsView
 }
 
 type profileView struct {
@@ -211,6 +216,9 @@ func (a *App) renderNext(w http.ResponseWriter, r *http.Request, name string, p 
 		nv.Profile = pv
 	}
 	p.Next = nv
+	if !a.loadNextData(w, r, name, nv) {
+		return
+	}
 	a.buildSEO(r, name, p)
 
 	var buf bytes.Buffer
@@ -413,6 +421,12 @@ func (a *App) buildSEO(r *http.Request, name string, p *Page) {
 		s.Title = "注册 - " + site
 		s.Description = "注册 " + site + " 账号，参与讨论"
 		nv.InviteRequired = a.inviteRequired(r.Context())
+	case "notification":
+		s.Title = "通知 - " + site
+		s.Robots = "noindex, nofollow"
+	case "setting":
+		s.Title = "设置 - " + site
+		s.Robots = "noindex, nofollow"
 	case "new_discussion":
 		s.Title = "发布主题 - " + site
 		s.Robots = "noindex, nofollow"

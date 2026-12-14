@@ -1,0 +1,74 @@
+{{define "shellClass"}} shell-single shell-wide{{end}}{{define "sidebar"}}{{/* none */}}{{""}}{{end}}
+{{define "main"}}{{$s := .Next.Settings}}{{$m := $s.Me}}<div class="settings">
+<nav class="settings-nav" aria-label="设置分类"><a href="#profile">个人资料</a><a href="#home">首页版块</a><a href="#security">账号安全</a><a href="#blocked">屏蔽列表</a></nav>
+<div class="settings-main">
+<h1 class="visually-hidden">设置</h1>
+<section class="card" id="profile" aria-labelledby="h-profile"><div class="card-head"><h2 id="h-profile">个人资料</h2><a class="btn btn-sm" href="/space/{{$m.ID}}">查看主页</a></div>
+<div class="card-body form">
+<div class="avatar-row"><img class="avatar" data-avatar-img src="/avatar/{{$m.ID}}.png" alt="当前头像" width="72" height="72">
+<div><label class="btn">更换头像<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" data-avatar hidden></label><p class="hint">JPG、PNG、GIF 或 WebP，不超过 4 MB，会被裁成正方形。一分钟内只能上传一次。</p></div></div>
+<form class="form" data-setting="intro" novalidate>
+<label class="field"><span>一句话介绍</span><input name="bio" maxlength="64" value="{{$s.Bio}}" placeholder="介绍一下自己"><small>显示在主页和用户卡片上，最多 64 个字符</small></label>
+<label class="field"><span>签名</span><textarea name="signature" rows="3" placeholder="显示在每条回复下方">{{$s.Signature}}</textarea><small>支持 Markdown，不能包含图片或引用</small></label>
+<div class="field"><span class="label">主页介绍（README）</span><div data-editor data-value-from="readme-src" data-placeholder="在个人主页展示的介绍，支持 Markdown"></div></div>
+<textarea id="readme-src" hidden>{{$s.Readme}}</textarea>
+<p class="form-error" role="alert" hidden></p>
+<div class="form-actions"><button class="btn btn-primary" type="submit">保存资料</button></div>
+</form></div></section>
+
+{{if $s.Home}}<section class="card" id="home" aria-labelledby="h-home"><div class="card-head"><h2 id="h-home">首页版块</h2></div>
+<form class="card-body form" data-setting="home" novalidate>
+<p class="hint">选择要在首页「全部」列表中显示的版块。</p>
+<div class="check-grid">{{range $s.Home}}<label class="check"><input type="checkbox" name="cat" value="{{.Key}}"{{if .Show}} checked{{end}}> {{.Name}}</label>{{end}}</div>
+<p class="form-error" role="alert" hidden></p>
+<div class="form-actions"><button class="btn btn-primary" type="submit">保存</button></div>
+</form></section>{{end}}
+
+<section class="card" id="security" aria-labelledby="h-security"><div class="card-head"><h2 id="h-security">账号安全</h2></div>
+<div class="setting-rows">
+<div class="setting-row"><div><b>邮箱</b><p class="hint">{{with $s.Email}}{{.}}{{else}}未绑定邮箱{{end}}</p></div><button class="btn btn-sm" type="button" data-toggle="email-form">{{if $s.Email}}更换{{else}}绑定{{end}}</button></div>
+<form class="form setting-sub" id="email-form" data-sitekey="{{$.Next.Turnstile}}" data-setting="email" hidden novalidate>
+<label class="field"><span>新邮箱</span><input name="email" type="email" autocomplete="email" required></label>
+<div class="field"><label for="ce-code">邮箱验证码</label><div class="input-group"><input id="ce-code" name="captcha" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><button class="btn" type="button" data-send-code="email">发送验证码</button></div></div>
+<label class="field"><span>当前密码</span><input name="password" type="password" autocomplete="current-password"></label>
+{{if $.Next.Turnstile}}<div class="turnstile"></div>{{end}}
+<p class="form-error" role="alert" hidden></p>
+<div class="form-actions"><button class="btn btn-primary" type="submit">确认更换</button></div>
+</form>
+
+<div class="setting-row"><div><b>密码</b><p class="hint">修改后其他设备上的登录会失效</p></div><button class="btn btn-sm" type="button" data-toggle="password-form">修改</button></div>
+<form class="form setting-sub" id="password-form" data-sitekey="{{$.Next.Turnstile}}" data-setting="password" hidden novalidate>
+<div class="seg" role="radiogroup" aria-label="验证方式"><label><input type="radio" name="via" value="old" checked> 使用原密码</label>{{if $s.Email}}<label><input type="radio" name="via" value="email"> 使用邮箱验证码</label>{{end}}</div>
+<label class="field" data-via="old"><span>原密码</span><input name="oldPassword" type="password" autocomplete="current-password"></label>
+<div class="field" data-via="email" hidden><label for="cp-code">邮箱验证码（发送到 {{$s.Email}}）</label><div class="input-group"><input id="cp-code" name="captcha" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><button class="btn" type="button" data-send-code="password">发送验证码</button></div></div>
+<label class="field"><span>新密码</span><input name="password" type="password" autocomplete="new-password"><small>6–18 位字母、数字或 . _ -</small></label>
+<label class="field"><span>确认新密码</span><input name="password2" type="password" autocomplete="new-password"></label>
+{{if $.Next.Turnstile}}<div class="turnstile" data-via="email" hidden></div>{{end}}
+<p class="form-error" role="alert" hidden></p>
+<div class="form-actions"><button class="btn btn-primary" type="submit">修改密码</button></div>
+</form>
+
+<div class="setting-row"><div><b>两步验证</b><p class="hint">{{if $m.OTPEnabled}}<span class="badge badge-brand">已开启</span> 登录时需要输入身份验证器中的验证码{{else}}未开启。开启后登录需要额外输入身份验证器（如 Google Authenticator）中的验证码{{end}}</p></div><button class="btn btn-sm" type="button" data-toggle="otp-form">{{if $m.OTPEnabled}}关闭{{else}}开启{{end}}</button></div>
+<form class="form setting-sub" id="otp-form" data-setting="otp" data-enabled="{{$m.OTPEnabled}}" hidden novalidate>
+<div data-otp-step="password"><label class="field"><span>当前密码</span><input name="password" type="password" autocomplete="current-password"></label></div>
+<div data-otp-step="scan" hidden><p class="hint">用身份验证器扫描二维码，或手动输入密钥，然后填写显示的 6 位验证码。</p>
+<div class="otp-setup"><div class="qr" data-qr></div><div><p class="hint">密钥</p><code class="otp-secret" data-secret></code>
+<label class="field"><span>验证码</span><input name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label></div></div></div>
+<p class="form-error" role="alert" hidden></p>
+<div class="form-actions"><button class="btn btn-primary" type="submit">{{if $m.OTPEnabled}}关闭两步验证{{else}}下一步{{end}}</button></div>
+</form>
+
+<div class="setting-row"><div><b>Telegram</b><p class="hint">{{if $m.TelegramID}}已绑定{{else}}未绑定{{end}}{{if $s.TGEnabled}} · 绑定后可通过 Telegram 接收通知{{end}}</p></div>{{if $s.TGEnabled}}<a class="btn btn-sm" href="/setting?ui=classic">在旧版中设置</a>{{end}}</div>
+
+<div class="setting-row"><div><b>登录记录</b><p class="hint">最近的登录 IP 和时间</p></div><button class="btn btn-sm" type="button" data-history>查看</button></div>
+<div class="setting-sub" id="history" hidden><ul class="history-list"></ul></div>
+</div></section>
+
+<section class="card" id="blocked" aria-labelledby="h-blocked"><div class="card-head"><h2 id="h-blocked">屏蔽列表</h2></div>
+<div class="card-body form">
+<p class="hint">屏蔽后对方的内容会被折叠，对方也无法给你发私信或提醒你。</p>
+<form class="input-group" data-setting="block" novalidate><input name="name" placeholder="输入用户名" autocomplete="off" aria-label="要屏蔽的用户名"><button class="btn" type="submit">屏蔽</button></form>
+<p class="form-error" role="alert" hidden></p>
+<ul class="block-list">{{range $s.Blocked}}<li><a href="/space/{{.ID}}"><img class="avatar" src="/avatar/{{.ID}}.png" alt="" width="24" height="24" loading="lazy">{{.Name}}</a><button class="btn btn-sm" type="button" data-unblock="{{.ID}}">移除</button></li>{{else}}<li class="empty">没有屏蔽任何人</li>{{end}}</ul>
+</div></section>
+</div></div>{{end}}

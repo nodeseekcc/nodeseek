@@ -1,7 +1,8 @@
 {{define "main"}}{{$pv := .Next.Profile}}{{$m := $pv.Member}}
 <section class="card">
 <div class="profile-head"><img class="avatar" src="/avatar/{{$m.ID}}.png" alt="" width="80" height="80">
-<div><h1>{{$m.Name}}</h1><div class="topic-meta"><span class="badge badge-brand">Lv{{$pv.Level}}</span>{{range $m.Roles}}<span class="badge role-{{.Name}}">{{.DisplayText}}</span>{{end}}<span>加入于 <time datetime="{{iso $m.CreatedAt}}">{{date $m.CreatedAt}}</time></span></div>{{with $m.Bio}}<p class="bio">{{.}}</p>{{end}}</div></div>
+<div><h1>{{$m.Name}}</h1><div class="topic-meta"><span class="badge badge-brand">Lv{{$pv.Level}}</span>{{range $m.Roles}}<span class="badge role-{{.Name}}">{{.DisplayText}}</span>{{end}}<span>加入于 <time datetime="{{iso $m.CreatedAt}}">{{date $m.CreatedAt}}</time></span></div>{{with $m.Bio}}<p class="bio">{{.}}</p>{{end}}</div>
+{{if and $.User (not $pv.Self)}}<div class="profile-actions"><button class="btn btn-sm{{if $pv.Followed}} on{{end}}" type="button" data-follow="{{$m.ID}}" aria-pressed="{{$pv.Followed}}">{{if $pv.Followed}}已关注{{else}}关注{{end}}</button><a class="btn btn-sm btn-primary" href="/notification?tab=message&amp;to={{$m.ID}}">私信</a></div>{{end}}</div>
 <div class="profile-stats"><span><b>{{$m.NPost}}</b>主题</span><span><b>{{$m.NComment}}</b>回复</span><span><b>{{$m.NFans}}</b>粉丝</span><span><b>{{$m.NFollows}}</b>关注</span><span><b>{{$m.Coin}}</b>鸡腿</span><span><b>{{$m.Stardust}}</b>星辰</span></div>
 <nav class="tabs" aria-label="主页内容"><a href="/space/{{$m.ID}}" aria-current="page">主题</a></nav>
 </section>

@@ -284,3 +284,7 @@
   max-width: 860px;
   margin: 0 auto;
 }
+
+.shell-wide > main {
+  max-width: 1040px;
+}

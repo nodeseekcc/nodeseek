@@ -312,6 +312,8 @@ func (a *App) apiRoutes(r chi.Router) {
 	// content
 	r.Post("/next/preview", a.auth(a.apiNextPreview))
 	r.Get("/next/stickers", a.apiNextStickers)
+	r.Post("/next/otp/begin", a.auth(a.apiNextOtpBegin))
+	r.Post("/next/otp/confirm", a.auth(a.apiNextOtpConfirm))
 	r.Post("/content/new-discussion", a.auth(a.apiNewDiscussion))
 	r.Post("/content/new-comment", a.auth(a.apiNewComment))
 	r.Post("/content/edit-discussion", a.auth(a.apiEditDiscussion))
