@@ -1,0 +1,18 @@
+{{define "profileClaim"}}{{with .Data}}
+<section class="nsk-container" id="ns-claim" data-uid="{{.Local}}" style="background:var(--bg-main-color);padding:1rem;box-sizing:border-box;margin:1rem auto">
+  <div style="display:flex;gap:1em;align-items:center;flex-wrap:wrap">
+    <span><strong>{{.Name}}</strong> 的公开发言同步自 <a href="https://www.nodeseek.com/space/{{.Remote}}" target="_blank" rel="noopener noreferrer">NodeSeek #{{.Remote}}</a>，账户尚未认领。</span>
+    <button type="button" class="pure-button pure-button-primary" id="ns-start">认领账户</button>
+  </div>
+  <form hidden class="pure-form pure-form-stacked" style="margin-top:1em">
+    <label for="ns-proof">把下面的链接单独放在你的 NodeSeek 主页 README 中，保存后在此处完成认领。链接 15 分钟内有效，请勿使用他人提供的链接。</label>
+    <input id="ns-proof" readonly style="width:100%;box-sizing:border-box" aria-label="验证链接">
+    <button type="button" class="pure-button" id="ns-copy">复制链接</button>
+    <label for="ns-password" style="margin-top:1em">设置本站密码（6–18 位字母、数字或 . _ -）</label>
+    <input id="ns-password" type="password" minlength="6" maxlength="18" required autocomplete="new-password">
+    {{if $.User}}<p>认领成功后将切换到此账户，原有账户保持独立。</p>{{end}}
+    <button type="submit" class="pure-button pure-button-primary">验证并认领</button>
+  </form>
+  <div role="status" aria-live="polite"></div>
+</section>
+{{end}}{{end}}

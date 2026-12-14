@@ -1,0 +1,55 @@
+# Cloudflare WARP gateway. App has no network with a public default route.
+services:
+  warp:
+    image: nodeseek-warp:local
+    build:
+      context: ./warp
+    cap_add: [NET_ADMIN]
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    volumes:
+      - warp_state:/var/lib/cloudflare-warp
+      - ./warp/start.sh:/start.sh:ro
+    entrypoint: ["/bin/sh", "/start.sh"]
+    networks:
+      default: {}
+      forum:
+        ipv4_address: 172.28.64.2
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "warp-cli --accept-tos status | grep -q 'Status update: Connected' && ss -lnt | grep -q ':40001 '"]
+      interval: 30s
+      timeout: 8s
+      retries: 3
+      start_period: 45s
+    logging:
+      options:
+        max-size: 10m
+        max-file: "2"
+  app:
+    networks: [forum]
+    environment:
+      WARP_PROXY: socks5h://warp:40001
+    depends_on:
+      warp:
+        condition: service_started
+  postgres:
+    networks: [default, forum]
+  redis:
+    networks: [default, forum]
+  caddy:
+    networks: [default, forum]
+    environment:
+      HTTPS_PROXY: socks5://172.28.64.2:40001
+      HTTP_PROXY: socks5://172.28.64.2:40001
+      NO_PROXY: localhost,127.0.0.1,app,postgres,redis,warp
+
+networks:
+  forum:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.28.64.0/24
+
+volumes:
+  warp_state:

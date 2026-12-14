@@ -1,0 +1,68 @@
+# Production stack: Caddy (TLS, /uploads) → app → PostgreSQL + Redis.
+# Run from /srv/nodeseek with the .env described in deploy/README.md.
+name: nodeseek
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: nodeseek
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: nodeseek
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backup:/backup
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nodeseek"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  app:
+    image: nodeseek:${APP_TAG:-latest}
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://nodeseek:${POSTGRES_PASSWORD}@postgres:5432/nodeseek?sslmode=disable
+      REDIS_ADDR: redis:6379
+    volumes:
+      - ./uploads:/discourse-uploads:ro   # only read by the importer (avatars)
+    ports:
+      - "127.0.0.1:8090:8080"            # local access for debugging only
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    depends_on: [app]
+    environment:
+      SITE_HOST: ${SITE_HOST:?set SITE_HOST in .env}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./uploads:/srv/uploads:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+  caddy_data:
+  caddy_config:

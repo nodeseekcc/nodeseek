@@ -1,0 +1,77 @@
+{{define "layout"}}<!DOCTYPE html>
+<html data-server-rendered="true"><head>{{template "head" .}}</head> <!----> <!----> <!----> <!----> <body class="{{if .L.Body}}bg1{{else}}bg2{{end}} {{if .Dark}}dark-layout{{else}}light-layout{{end}}">{{template "header" .}} <section id="nsk-frame">{{block "profileClaim" .}}{{end}}{{if .L.Body}}<div id="nsk-body" class="nsk-container">{{if .L.LeftPanel}}{{template "leftPanel" .}} {{else}}<!----> {{end}}<div id="nsk-body-left">{{block "bodyLeft" .}}<!----> <!----> <!----> <!----> <!---->{{end}} <div id="nsk-body-left-block"></div> {{range $k, $i := slots4}}{{if $k}} {{end}}{{if eq $.LeftMountSlot $i}}<div id="{{$.MountID}}">{{template "loading"}}</div>{{else}}<!---->{{end}}{{end}}</div> {{if .L.RightPanel}}{{template "rightPanel" .}}{{else}}<!---->{{end}}</div>{{else}}<!---->{{end}} <div id="nsk-frame-block"></div> {{range $i := slots}}{{if eq $.MountSlot $i}}<div id="{{$.MountID}}">{{template "loading"}}</div>{{else}}<!---->{{end}} {{end}}{{if .L.Vote}}<div id="vote-editor-mount"></div>{{else}}<!---->{{end}} <div id="search-panel-mount"></div> {{if .L.Stardust}}<div id="stardust-receive-editor-mount"></div>{{else}}<!---->{{end}} {{block "frameExtra" .}}<!----> <!---->{{end}}</section> {{template "fastNav" .}} {{template "footer" .}} {{if .Mobile}}<div id="left-slide-mount"></div>{{else}}<!---->{{end}} <script>
+    function thumbImg() {
+      //do nothing
+    }
+    function resizeIframe(obj) {
+      obj.style.height = obj.getBoundingClientRect().width / 16 * 9 + 'px'
+    }
+  </script> {{template "configScript" .}} {{if .L.EditorModules}}<script type="module" src="/assets/markdownEditor-DE42L09T.js"></script><script type="module" src="/assets/runtime-dom.esm-bundler-D4ULYh4Z.js"></script><script type="module" src="/assets/utils-K0btnylg.js"></script><script type="module" src="/assets/index-CMdpFxUb.js"></script><script type="module" src="/assets/_plugin-vue_export-helper-DlAUqK2U.js"></script>{{else}}<!---->{{end}} <script src="/static/js/msc-script.3732897e6a1c28f78f8687b1facd39b5.js"></script> <script src="/static/js/index.54a64c51385d4d94674d.js"></script> <!----> <!----> <script type="module" src="{{.Site.LoaderJS}}"></script><script type="module" src="/assets/runtime-dom.esm-bundler-D4ULYh4Z.js"></script> {{range .L.Scripts}}{{.}} {{end}}{{if .L.Stardust}}<script src="/static/js/stardustWrapper.e384772c0b5f60ac6824.js"></script>{{else}}<!---->{{end}} <!----> <!----> <!----> <!----> {{if .L.Vote}}<script src="/static/js/vote.88e0511fb187a45a164d.js"></script>{{else}}<!---->{{end}} {{if .IsAdmin}}<script src="/static/js/admin-panel.js"></script>{{end}}{{if .User}}<script src="/static/js/report.js"></script>{{end}}{{.Site.BodyExtra}}
+</body></html>{{end}}
+
+{{define "configScript"}}<script id="temp-script" type="application/json">{{.ConfigB64}}</script> <script>
+    (function () {
+      function b64DecodeUnicode(str) {
+        // Going backwards: from bytestream, to percent-encoding, to original string.
+        return decodeURIComponent(atob(str).split('').map(function (c) {
+          return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+        }).join(''));
+      }
+      let el = document.getElementById('temp-script')
+      let jsonText = el.textContent;
+      if (jsonText) {
+        window.__config__ = JSON.parse(b64DecodeUnicode(jsonText))
+      }
+      el.remove()
+    })()
+  </script>{{end}}
+
+{{define "head"}}<meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <meta http-equiv="Content-Type" content="text/html; charset=utf-8"> <title>{{.Title}}</title> <meta name="twitter:title" content="{{.Title}}"> <meta property="og:title" content="{{.Title}}"> <meta name="twitter:url" content="{{.URL}}"> <meta property="og:url" content="{{.URL}}"> {{if .NoIndex}}<meta name="robots" content="noindex">{{else}}<!---->{{end}} <meta name="twitter:description" content="{{.Description}}"> <meta property="og:description" content="{{.Description}}"> <meta name="description" content="{{.Description}}"> <meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="theme-color" content="#2563EB">
+<link rel="icon" type="image/svg+xml" href="/static/image/brand/icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/image/brand/icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/image/brand/icon-16.png">
+
+<link rel="apple-touch-icon" sizes="180x180" href="/static/image/brand/apple-touch-icon.png">
+
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="/static/image/brand/icon-512.png">
+<meta name="twitter:creator" content="{{.Site.Twitter}}">
+
+<meta property="og:type" content="website">
+<meta property="og:image" content="/static/image/brand/icon-512.png">
+<meta property="og:site_name" content="{{.Site.Name}}">
+
+<noscript>
+    <style>
+        body {
+            visibility: visible !important;
+        }
+    </style>
+</noscript>
+<style>
+.brand-logo{height:40px;width:auto;vertical-align:middle;margin:-4px -8px -4px -6px}.logo-link .brand-logo{height:34px}.brand-dark,.dark-layout .brand-light{display:none}.dark-layout .brand-dark{display:inline}
+{{.FestiveCSS}}</style> <!----> <link rel="stylesheet" href="/static/css/pure-min.e456899883c543a9bbd1baba3e3c71c5.css"> {{block "extraCSS" .}}<!---->{{end}} <link rel="stylesheet" href="/assets/style-D98b8AeC.css"> {{if .User}}<link rel="stylesheet" href="/systemstyle/append.css?last={{.AppendCSSVersion}}">{{else}}<!---->{{end}} {{if .UserStyleURL}}<link rel="stylesheet" href="{{.UserStyleURL}}">{{else}}<!---->{{end}} <script src="/static/js/icon.f0c92ad0e8dc73e4b146090d89763e32.js"></script> <script src="/static/js/markdown-it.min.e2601dafdcde0f3a0462d1c6a9801422.js"></script>{{.Site.HeadExtra}}{{end}}
+
+{{define "searchForm"}}<form method="get" action="https://www.google.com/search" class="search-box pure-form" style="display:{{if .Mobile}}none{{else}}block{{end}};"><input type="text" id="search-site" value="site:{{.Site.Host}}" name="q" style="width: 0;height:0;display: none;"> <input type="text" id="search-site2" name="q" value placeholder="Search" accesskey="/" aria-label="Enter your search term" title="输入搜索内容" role="searchbox" style="height: 30px;"> <svg class="iconpark-icon search-icon" style="width: 17px;height: 17px;color:#666"><use href="#search"></use></svg> <input type="submit" value style="display: none;"> <div class="search-hint"><a href="javascript:void(0)" class="search4post">search for post</a> <a href="javascript:void(0)" class="search4people">search for people</a> <a href="javascript:void(0)" class="googleSearch">use google search</a></div></form>{{end}}
+
+{{define "header"}}{{if .Mobile}}<header><div id="nsk-head" class="nsk-container"><!----> <ul class="nav-menu"><li id="toggle-left-panel" class="meta-button"><a href="javascript:void(0)"><svg class="iconpark-icon"><use href="#hamburger-button-6d5mjlk8"></use></svg></a></li> <li style="margin-right: auto;"><a href="/" class="logo-link"><img src="/static/image/brand/logo.svg" alt="{{.Site.Name}}" class="brand-logo brand-light"><img src="/static/image/brand/logo-dark.svg" alt="{{.Site.Name}}" class="brand-logo brand-dark"></a></li> <!----> <li class="right-button-group"><a href="/notification"><svg class="iconpark-icon"><use href="#remind"></use></svg></a></li> <li id="mobile-search" class="right-button-group"><a href="javascript:void(0)"><svg class="iconpark-icon"><use href="#search"></use></svg></a></li> <li class="right-button-group color-theme-switcher"><svg class="iconpark-icon"><use href="{{if .Dark}}#moon{{else}}#sun-one{{end}}"></use> <!----></svg></li> <li class="right-button-group"><a href="/new-discussion"><svg class="iconpark-icon"><use href="#plus-cross"></use></svg></a></li></ul> {{template "searchForm" .}} <!----></div> <ul class="mobile-nav"><li{{if eq .CurrentCategory ""}} class="current-category"{{end}}><a href="/">全部</a></li> {{range .NavCategories}}<li{{if eq .Key $.CurrentCategory}} class="current-category"{{end}}><a href="/categories/{{.Key}}">{{.CnText}}</a></li>{{end}} {{with .Site.FriendSite}}<li class="friend-site-nav"><a href="{{.URL}}" target="_blank">{{.Short}}</a></li>{{end}}</ul></header>{{else}}<header><div id="nsk-head" class="nsk-container"><strong class="site-title"><a href="/"><img src="/static/image/brand/logo.svg" alt="{{.Site.Name}}" class="brand-logo brand-light"><img src="/static/image/brand/logo-dark.svg" alt="{{.Site.Name}}" class="brand-logo brand-dark"><span class="beta-icon">beta</span></a></strong> <ul class="nav-menu"><!----> <!----> {{range .NavCategories}}<li{{if eq .Key $.CurrentCategory}} class="current-category"{{end}}><a href="/categories/{{.Key}}">{{.CnText}}</a></li>{{end}} {{with .Site.FriendSite}}<li><a href="{{.URL}}" target="_blank">{{.Name}}</a></li>{{else}}<!---->{{end}} <!----> <!----> <!----> <!----></ul> {{template "searchForm" .}} <div class="color-theme-switcher"><svg class="iconpark-icon" style="width: 17px;height: 17px;"><use href="{{if .Dark}}#moon{{else}}#sun-one{{end}}"></use> <!----></svg></div></div> <!----></header>{{end}}{{end}}
+
+{{define "categoryPanel"}}<div class="nsk-panel category-list"><h4 aria-level="2"><svg class="iconpark-icon"><use href="#all-application-73gj9dff"></use></svg> <span>所有版块</span></h4> <ul>{{range .Cats}}<li{{if eq .Key $.Current}} class="current-category"{{end}}><a href="/categories/{{.Key}}"><svg class="iconpark-icon"><use href="#{{.Icon}}"></use></svg> <span>{{.CnText}}</span></a></li>{{end}}</ul></div>{{end}}
+
+{{define "leftPanel"}}<div id="nsk-left-panel-container"><!----> <!----> <!----> {{template "categoryPanel" (catPanel .LeftCategories .CurrentCategory)}} <!----> <!----></div>{{end}}
+
+{{define "rightPanel"}}<div id="nsk-right-panel-container">{{if .User}}<!----> <div id="usercard-me" class="skeleton" style="height: 146px; margin-bottom: 10px"></div> <div><a href="/new-discussion" class="btn new-discussion"><svg class="iconpark-icon"><use href="#plus-cross-725o7jdo"></use></svg> <span style="vertical-align: middle;">发帖</span></a></div>{{else}}<div class="nsk-panel"><h4>你好啊，陌生人!</h4> <div class="small-margin">我的朋友，看起来你是新来的，如果想参与到讨论中，点击下面的按钮！</div> <div class="small-margin"><a href="/signIn.html" rel="nofollow" class="btn" style="color:white;margin-right:5px;">登录</a> <a href="/register.html" rel="nofollow" class="btn" style="color:white">注册</a></div></div> <!----> <!---->{{end}} <div class="nsk-panel quick-access"><h4 aria-level="2"><svg class="iconpark-icon"><use href="#rocket-one"></use></svg> <span>快捷功能区</span></h4> <ul role="nav"><li><a href="/award"><svg class="iconpark-icon"><use href="#diamonds"></use></svg> <span>推荐阅读</span></a></li> <li><a href="/ruling"><svg class="iconpark-icon"><use href="#balance-two"></use></svg> <span>管理记录</span></a></li> <li><a href="/lucky"><svg class="iconpark-icon"><use href="#optimize"></use></svg> <span>幸运抽奖</span></a></li> <li><a href="/invite"><svg class="iconpark-icon"><use href="#key"></use></svg> <span>邀请好友</span></a></li> <li><a href="/providers"><svg class="iconpark-icon"><use href="#cooperative-handshake"></use></svg> <span>合作商家</span></a></li> <li><a href="/friends"><svg class="iconpark-icon"><use href="#link"></use></svg> <span>友站链接</span></a></li> {{if .IsAdmin}}<li><a href="/control"><svg class="iconpark-icon"><use href="#workbench"></use></svg> <span>控制中心</span></a></li>{{else}}<!---->{{end}}</ul></div> <!----> {{template "categoryPanel" (catPanel .RightCategories .CurrentCategory)}} <div id="promotion-container"></div> {{with .Stats}}<div class="nsk-panel"><h4 aria-level="2">📈用户数目📈</h4> <div style="padding: 5px 20px;">
+            目前论坛共有{{.MemberCount}}位seeker
+        </div> <h4 aria-level="2">🎉欢迎新用户🎉</h4> <div class="nsk-new-member-board">{{range .NewMembersA}}<a href="/space/{{.ID}}" class="new-member-item"><img src="/avatar/{{.ID}}.png" alt="{{.Name}}" class="avatar-normal skeleton"> <div title="{{.Name}}">
+                    {{.Short}}
+                </div></a>{{end}} <div style="width:100%;margin:5px 0"></div> {{range .NewMembersB}}<a href="/space/{{.ID}}" class="new-member-item"><img src="/avatar/{{.ID}}.png" alt="{{.Name}}" class="avatar-normal skeleton"> <div title="{{.Name}}">
+                        {{.Short}}
+                    </div></a>{{end}}</div></div>{{end}}</div>{{end}}
+
+{{define "fastNav"}}<div id="fast-nav-button-group"><div id="back-to-top" class="nav-item-btn"><svg class="iconpark-icon"><use href="#up"></use></svg></div> {{if eq .PageType "post"}}<div id="back-to-parent" class="nav-item-btn"><svg class="iconpark-icon" style="width: 24px; height: 24px;"><use href="#back"></use></svg></div>{{else}}<!---->{{end}} <div id="back-to-bottom" class="nav-item-btn"><svg class="iconpark-icon"><use href="#down"></use></svg></div></div>{{end}}
+
+{{define "footer"}}<footer><div class="contain"><div class="col pc"><div class="group-head-link">相关网站</div> <ul><a href="https://lowendtalk.com/" target="_blank" rel="noopener external nofollow"><li>LowEndTalk</li></a> <a href="https://lowendspirit.com/" target="_blank" rel="noopener external nofollow"><li>LowEndSpirit</li></a> <a href="https://hostloc.com/" target="_blank" rel="noopener external nofollow"><li>HostLoc</li></a> <a href="https://serverhunter.com/" target="_blank" rel="noopener external nofollow"><li>ServerHunter</li></a></ul></div> <div class="col pc"><div class="group-head-link">站内导航</div> <ul><a href="/about"><li>关于本站</li></a> <a href="/termsofservice"><li>隐私协议</li></a> <a href="{{.Site.RSSURL}}"><li>RSS订阅</li></a> <a href="/sitemap.xml"><li>sitemap</li></a></ul></div> <div class="col"><div class="group-head-link">商业推广</div> <ul><a href="/post-{{.Site.ProviderRulePost}}-1"><li>商家申请规则</li></a> <a href="/post-{{.Site.PremiumPost}}-1"><li>Premium Provider</li></a> <a href="/providers"><li>合作商家展示</li></a> <a href="/post-{{.Site.AdPost}}-1"><li>广告合作</li></a></ul></div> {{if .ShowFriendCol}}<div class="col pc"><div class="group-head-link">友情站点</div> <ul>{{range .FooterFriends}}<a href="{{.URL}}" rel="noopener external" target="_blank"><li>{{.Name}}</li></a> {{end}}<a href="friends"><li>全部...</li></a></ul></div>{{else}}<!---->{{end}} <div class="col pc"><div class="group-head-link">其他平台</div> <ul><a href="{{.Site.TelegramChannel}}" target="_blank" rel="noopener external nofollow"><li>电报频道</li></a> <a href="{{.Site.TelegramGroup}}" target="_blank" rel="noopener external nofollow"><li>电报群组</li></a></ul></div> <div class="col social"><div class="group-head-link">联系我们</div> <ul><li><a href="{{.Site.TelegramContact}}" target="_blank" rel="noopener external nofollow"><img src="/static/image/telegram-app.svg" width="34" style="width: 32px;"></a></li> <a href="mailto:{{.Site.ContactEmail}}"><li><img src="/static/image/email-colored.svg" width="32" style="width: 32px;"></li></a></ul></div> <div class="foot"><div style="text-align:center;color:#999;padding: 5px 0;"> Copyright © {{.Site.CopyrightStart}} - {{.Year}} All rights Reserved</div></div></div></footer>{{end}}
+
+{{define "loading"}}<img src="/static/image/loading/loading1.gif" alt class="loading-img"><span>Loading</span>{{end}}

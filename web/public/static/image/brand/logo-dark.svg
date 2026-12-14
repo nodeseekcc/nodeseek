@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120" width="400" height="120" role="img" aria-label="NodeSeek">
+  <!-- Icon: a single node inside a lens -->
+  <g fill="none" stroke="#3B82F6" stroke-width="10" stroke-linecap="round">
+    <circle cx="52" cy="52" r="30"/>
+    <line x1="74" y1="74" x2="94" y2="94"/>
+  </g>
+  <circle cx="52" cy="52" r="10" fill="#3B82F6"/>
+
+  <!-- Wordmark -->
+  <text x="124" y="78" font-family="Inter, 'SF Pro Display', 'Segoe UI', 'PingFang SC', Arial, sans-serif" font-size="54" font-weight="700" letter-spacing="-1" fill="#E5E7EB">node<tspan fill="#3B82F6">seek</tspan></text>
+</svg>
