@@ -84,7 +84,7 @@ func (a *App) pageMember(w http.ResponseWriter, r *http.Request) {
 	p := a.newPage(r, "findUser", a.cfg.SiteName)
 	p.MountID, p.MountSlot, p.NoIndex = "findUser-mount", 4, true
 	p.script("findUser.d68fdf0338bda5865009.js")
-	a.renderPage(w, r, "blank", p)
+	a.renderPage(w, r, a.renderName(r, "findUser", "blank"), p)
 }
 
 // pageLeftMounted: three-column pages with a Vue app inside #nsk-body-left.
@@ -168,6 +168,10 @@ func (a *App) pageProviders(w http.ResponseWriter, r *http.Request) {
 func (a *App) pageLucky(w http.ResponseWriter, r *http.Request) {
 	p := a.newPage(r, "lucky", a.cfg.SiteName+"-抽奖程序")
 	p.Description = a.cfg.SiteName + "抽奖程序"
+	if a.nextUI(r) && a.tplNext["lucky"] != nil {
+		a.renderNext(w, r, "lucky", p)
+		return
+	}
 	a.render(w, r, "lucky", "lucky", p, 0)
 }
 

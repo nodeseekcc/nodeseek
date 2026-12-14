@@ -1,0 +1,5 @@
+{{define "main"}}<section class="card">
+<div class="card-head"><h1>友情链接</h1></div>
+{{with .Site.TelegramHandle}}<p class="card-body hint">如需交换友链，请联系 Telegram：{{.}}</p>{{end}}
+<ul class="link-grid">{{range .Data}}<li><a href="{{.URL}}" target="_blank" rel="noopener">{{if .Icon}}<img src="{{.Icon}}" alt="" width="32" height="32" loading="lazy">{{end}}<span>{{.Name}}</span></a></li>{{else}}<li class="empty">暂无友情链接</li>{{end}}</ul>
+</section>{{end}}

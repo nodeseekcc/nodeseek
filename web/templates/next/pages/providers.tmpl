@@ -1,0 +1,4 @@
+{{define "main"}}<section class="card">
+<div class="card-head"><h1>合作商家</h1></div>
+<ul class="link-grid providers">{{range .Data}}<li>{{if .MemberID}}<a href="/space/{{.MemberID}}">{{else}}<div>{{end}}{{if .Logo}}<img src="{{.Logo}}" alt="" loading="lazy">{{end}}<span>{{.Name}}</span>{{if .MemberID}}</a>{{else}}</div>{{end}}</li>{{else}}<li class="empty">暂无合作商家</li>{{end}}</ul>
+</section>{{end}}

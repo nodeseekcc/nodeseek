@@ -212,6 +212,16 @@
   content: "·";
 }
 
+@media (max-width: 600px) {
+  .topic-meta .sep-wrap {
+    display: none;
+  }
+
+  .topic-meta .sep-wrap + * {
+    flex-basis: 100%;
+  }
+}
+
 .topic-stats {
   display: flex;
   align-items: center;

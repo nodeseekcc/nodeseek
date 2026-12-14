@@ -1,0 +1,5 @@
+{{define "main"}}<section class="card">
+<div class="card-head"><h1>查找用户</h1></div>
+<form class="search-form" action="/member" method="get" role="search"><input name="t" placeholder="输入完整的用户名" aria-label="用户名" required autocomplete="off" autofocus><button class="btn btn-primary" type="submit">查找</button></form>
+<p class="search-hint">找到后会跳转到该用户的主页。</p>
+</section>{{end}}

@@ -90,6 +90,11 @@ func snippetText(html string) string {
 // It returns false when it already answered the request (a redirect).
 func (a *App) loadNextData(w http.ResponseWriter, r *http.Request, name string, nv *nextView) bool {
 	switch name {
+	case "progress", "credit", "fans", "invite", "stardust-list", "ruling":
+		if currentUser(r) == nil && !(name == "stardust-list" && r.URL.Query().Has("member_id")) {
+			http.Redirect(w, r, "/signIn.html?redirect="+url.QueryEscape(r.URL.RequestURI()), http.StatusFound)
+			return false
+		}
 	case "notification", "setting":
 		me := currentUser(r)
 		if me == nil {

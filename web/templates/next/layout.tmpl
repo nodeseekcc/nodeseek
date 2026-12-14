@@ -31,7 +31,7 @@
 {{range .Next.SEO.JSONLD}}<script type="application/ld+json">{{.}}</script>
 {{end}}{{.Site.HeadExtra}}
 </head>
-<body>
+<body{{with .User}} data-uid="{{.ID}}"{{end}}>
 <a class="skip-link" href="#main">跳到正文</a>
 {{template "icons"}}
 <div class="preview-bar">你正在使用新版界面（预览） · <a href="?ui=classic">返回旧版</a></div>

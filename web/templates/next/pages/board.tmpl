@@ -1,0 +1,12 @@
+{{define "main"}}<section class="card" data-page="board">
+<div class="card-head"><h1>每日签到</h1><span class="badge" data-total hidden></span></div>
+<div class="card-body checkin">{{if .User}}
+<p class="hint">每天可以签到一次。选择固定奖励领取 5 个鸡腿，或者试试手气，随机获得 1–13 个鸡腿。</p>
+<div class="checkin-actions" data-checkin><button class="btn btn-primary" type="button" data-attend="fixed">签到领 5 鸡腿</button><button class="btn" type="button" data-attend="random">试试手气</button></div>
+<p class="checkin-done" data-record hidden></p>
+{{else}}<p class="hint">登录后即可签到领鸡腿。</p><a class="btn btn-primary" href="/signIn.html?redirect=%2Fboard">登录</a>{{end}}
+</div></section>
+<section class="card" style="margin-top:16px" aria-labelledby="h-rank"><div class="card-head"><h2 id="h-rank">今日签到排行</h2></div>
+<ol class="rank-list" data-board><li class="empty">加载中…</li></ol>
+<div class="more-row" data-more hidden><button class="btn btn-sm" type="button">加载更多</button></div>
+</section>{{end}}

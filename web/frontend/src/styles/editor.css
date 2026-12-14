@@ -206,7 +206,9 @@
 
 @media (max-width: 480px) {
   .editor-tool[data-tool="list"],
-  .editor-tool[data-tool="image"] {
+  .editor-tool[data-tool="image"],
+  .editor-tool[data-tool="code"],
+  .editor-tool[data-tool="stardust"] {
     display: none;
   }
 

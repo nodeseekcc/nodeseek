@@ -421,6 +421,42 @@ func (a *App) buildSEO(r *http.Request, name string, p *Page) {
 		s.Title = "注册 - " + site
 		s.Description = "注册 " + site + " 账号，参与讨论"
 		nv.InviteRequired = a.inviteRequired(r.Context())
+	case "board":
+		s.Title = "每日签到 - " + site
+		s.Description = site + "每日签到与今日签到排行"
+	case "progress":
+		s.Title = "今日进度 - " + site
+		s.Robots = "noindex, nofollow"
+	case "credit":
+		s.Title = "鸡腿账簿 - " + site
+		s.Robots = "noindex, nofollow"
+	case "stardust-list":
+		s.Title = "星辰账簿 - " + site
+		s.Robots = "noindex, nofollow"
+	case "fans":
+		s.Title = "关注与粉丝 - " + site
+		s.Robots = "noindex, nofollow"
+	case "invite":
+		s.Title = "邀请好友 - " + site
+		s.Robots = "noindex, nofollow"
+	case "ruling":
+		s.Title = "管理记录 - " + site
+		s.Robots = "noindex, nofollow"
+	case "lucky":
+		s.Title = "抽奖 - " + site
+		s.Description = site + "抽奖工具：按公开的随机信标从回复楼层中抽取中奖者，结果可复现"
+		if r.URL.Query().Has("post") {
+			s.Robots = "noindex, follow"
+		}
+	case "friends":
+		s.Title = "友情链接 - " + site
+		s.Description = p.Description
+	case "providers":
+		s.Title = "合作商家 - " + site
+		s.Description = p.Description
+	case "findUser":
+		s.Title = "查找用户 - " + site
+		s.Robots = "noindex, follow"
 	case "notification":
 		s.Title = "通知 - " + site
 		s.Robots = "noindex, nofollow"

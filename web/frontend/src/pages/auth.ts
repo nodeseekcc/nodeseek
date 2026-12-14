@@ -82,6 +82,8 @@ function emailSignIn(form: HTMLFormElement, captcha: Captcha): void {
 
 function register(form: HTMLFormElement, captcha: Captcha): void {
   wireSendCode(form, captcha)
+  const invite = new URLSearchParams(location.search).get('invite')
+  if (invite) (form.elements.namedItem('inviteCode') as HTMLInputElement).value = invite
   const submit = $<HTMLButtonElement>('button[type=submit]', form)
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault()

@@ -1,6 +1,7 @@
 import '../styles/editor.css'
 import { api, errText } from './api'
 import { $, h, icon } from './dom'
+import { createPollDialog, stardustRequestDialog, upgradeEmbeds } from './nsapp'
 
 interface Sticker {
   code: string
@@ -73,6 +74,8 @@ export class Editor {
           tool('link', '链接', 'link'),
           tool('image', '图片', 'image'),
           tool('smile', '表情', 'sticker'),
+          tool('poll', '投票', 'poll'),
+          tool('star', '星辰收款', 'stardust'),
         ),
       ),
       this.input,
@@ -205,6 +208,10 @@ export class Editor {
         return this.wrap('![', '](https://)', '图片说明')
       case 'sticker':
         return void this.toggleStickers()
+      case 'poll':
+        return createPollDialog((t) => this.insert(t))
+      case 'stardust':
+        return stardustRequestDialog((t) => this.insert(t))
     }
   }
 
@@ -270,6 +277,7 @@ export class Editor {
     try {
       const r = await api('/api/next/preview', { content: this.input.value })
       this.preview.innerHTML = r.html // sanitized server-side by the same renderer as posts
+      upgradeEmbeds(this.preview)
     } catch (e) {
       this.preview.replaceChildren(h('p', { class: 'muted' }, errText(e)))
     }

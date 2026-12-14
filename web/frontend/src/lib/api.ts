@@ -2,13 +2,29 @@ export class ApiError extends Error {}
 
 export type Json = Record<string, any>
 
+// Endpoints behind the server's optional request signing (VERIFY_DYNAMIC_SIGN).
+const signedRe = /^\/api\/(vote|stardust|promotion)\//
+
+/** x-dynamic-sign: sha1 of method, full URL, user agent and body. */
+async function dynamicSign(method: string, url: string, body: string): Promise<string> {
+  if (!crypto.subtle) return 'a'.repeat(40) // plain-HTTP origins; the server accepts this there
+  const full = new URL(url, location.href).href
+  const data = new TextEncoder().encode(`${method}\n\n${full}\n\n${navigator.userAgent}\n\n${body}`)
+  const sum = new Uint8Array(await crypto.subtle.digest('SHA-1', data))
+  return Array.from(sum, (b) => b.toString(16).padStart(2, '0')).join('')
+}
+
 /** fetch + JSON with the server's {success:false, message} convention. */
 export async function api<T extends Json = Json>(url: string, body?: unknown, headers: Record<string, string> = {}): Promise<T> {
   const init: RequestInit = { credentials: 'same-origin', headers: { accept: 'application/json', ...headers } }
+  const h = init.headers as Record<string, string>
   if (body !== undefined) {
     init.method = 'POST'
     init.body = JSON.stringify(body)
-    ;(init.headers as Record<string, string>)['content-type'] = 'application/json'
+    h['content-type'] = 'application/json'
+  }
+  if (signedRe.test(new URL(url, location.href).pathname)) {
+    h['x-dynamic-sign'] = await dynamicSign(init.method || 'GET', url, (init.body as string) || '')
   }
   let res: Response
   try {

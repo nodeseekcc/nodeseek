@@ -3,6 +3,7 @@ import './styles/layout.css'
 import './styles/components.css'
 import './styles/prose.css'
 import './styles/inbox.css'
+import './styles/account.css'
 import { initTheme } from './lib/theme'
 import { refreshTimes } from './lib/time'
 
@@ -25,6 +26,9 @@ function initPage(): void {
   if (document.getElementById('thread-data')) void import('./pages/thread').then((m) => m.initThread())
   if (document.querySelector('.inbox')) void import('./pages/inbox').then((m) => m.initInbox())
   if (document.querySelector('.settings')) void import('./pages/settings').then((m) => m.initSettings())
+  if (document.querySelector('.prose a[data-href^="nsapp://"]')) void import('./lib/nsapp').then((m) => m.upgradeEmbeds())
+  const page = document.querySelector<HTMLElement>('[data-page]')
+  if (page) void import('./pages/account').then((m) => m.initAccount(page))
   const follow = document.querySelector<HTMLButtonElement>('[data-follow]')
   if (follow) void import('./pages/profile').then((m) => m.initFollow(follow))
 }

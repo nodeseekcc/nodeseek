@@ -10,7 +10,7 @@
 <div class="stat-grid"><a href="/space/{{.User.ID}}"><b>{{.User.NPost}}</b><span>主题</span></a><a href="/space/{{.User.ID}}#/comments"><b>{{.User.NComment}}</b><span>回复</span></a><a href="/fans"><b>{{.User.NFans}}</b><span>粉丝</span></a></div>
 </section>
 <nav class="card card-body side-links" aria-label="我的">
-<a href="/new-discussion">发布主题</a><a href="/notification">通知{{with .Next.Unread}}<span class="badge badge-brand">{{.}}</span>{{end}}</a><a href="/progress">每日签到</a><a href="/credit">鸡腿账簿</a><a href="/setting">设置</a>
+<a href="/new-discussion">发布主题</a><a href="/notification">通知{{with .Next.Unread}}<span class="badge badge-brand">{{.}}</span>{{end}}</a><a href="/board">每日签到</a><a href="/progress">今日进度</a><a href="/credit">鸡腿账簿</a><a href="/stardust/list">星辰账簿</a><a href="/fans">关注与粉丝</a><a href="/invite">邀请好友</a><a href="/setting">设置</a>
 </nav>
 {{else}}<section class="card card-body welcome">
 <h2 class="visually-hidden">欢迎</h2>
@@ -35,7 +35,7 @@
 <a href="/space/{{.OP.ID}}" tabindex="-1" aria-hidden="true"><img class="avatar" src="/avatar/{{.OP.ID}}.png" alt="" width="40" height="40" loading="lazy" decoding="async"></a>
 <div>
 <h2 class="topic-title"><a href="/post-{{.ID}}-1"{{with .Target}} target="{{.}}" rel="noopener"{{end}}>{{.Title}}</a>{{if .Pinned}}<span class="badge badge-brand">置顶</span>{{end}}{{if .Award}}<span class="badge badge-award">精华</span>{{end}}{{if .Locked}}<span class="badge">已锁定</span>{{end}}{{if eq .Rank 255}}<span class="badge badge-warn">私有</span>{{else if gt .Rank 0}}<span class="badge badge-warn" title="需要 Lv{{.Rank}} 才能阅读">Lv{{.Rank}}</span>{{end}}</h2>
-<div class="topic-meta"><a href="/space/{{.OP.ID}}">{{.OP.Name}}</a><span class="sep"></span><a href="/categories/{{.Category.Key}}">{{.Category.CnText}}</a><span class="sep"></span>{{if gt .Replies 0}}<span><a href="/space/{{.LastCommenter.ID}}">{{.LastCommenter.Name}}</a> 回复于 <time datetime="{{.LastCommentISO}}" title="{{.LastCommentFormatted}}" data-rel>{{rel .LastCommentISO}}</time></span>{{else}}<time datetime="{{.LastCommentISO}}" title="{{.LastCommentFormatted}}" data-rel>{{rel .LastCommentISO}}</time>{{end}}</div>
+<div class="topic-meta"><a href="/space/{{.OP.ID}}">{{.OP.Name}}</a><span class="sep"></span><a href="/categories/{{.Category.Key}}">{{.Category.CnText}}</a><span class="sep sep-wrap"></span>{{if gt .Replies 0}}<span><a href="/space/{{.LastCommenter.ID}}">{{.LastCommenter.Name}}</a> 回复于 <time datetime="{{.LastCommentISO}}" title="{{.LastCommentFormatted}}" data-rel>{{rel .LastCommentISO}}</time></span>{{else}}<time datetime="{{.LastCommentISO}}" title="{{.LastCommentFormatted}}" data-rel>{{rel .LastCommentISO}}</time>{{end}}</div>
 </div>
 <div class="topic-stats"><span class="views" title="浏览"><svg class="icon icon-sm"><use href="#i-eye"/></svg>{{num .Views}}</span><a class="reply-count" href="{{.LastCommentLink}}" title="{{.Replies}} 条回复，跳到最新回复" aria-label="{{.Replies}} 条回复">{{.Replies}}</a></div>
 </article>{{end}}
