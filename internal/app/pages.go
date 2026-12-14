@@ -106,7 +106,7 @@ func (a *App) pageAuthLeft(pageType, title string) http.HandlerFunc {
 		p := a.newPage(r, pageType, title)
 		p.threeCol(a, r)
 		p.L.EditorModules = true
-		a.renderPage(w, r, "blank", p)
+		a.renderPage(w, r, a.renderName(r, pageType, "blank"), p)
 	}
 }
 
@@ -118,7 +118,7 @@ func (a *App) pageFrame(pageType, title string, noindex bool) http.HandlerFunc {
 		if pageType == "setting" {
 			p.Description = "设置中心"
 		}
-		a.renderPage(w, r, "blank", p)
+		a.renderPage(w, r, a.renderName(r, pageType, "blank"), p)
 	}
 }
 

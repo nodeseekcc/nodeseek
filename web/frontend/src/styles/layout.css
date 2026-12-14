@@ -272,3 +272,15 @@
     display: none;
   }
 }
+
+@media (min-width: 960px) {
+  .shell.shell-single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.shell-single > main {
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+}

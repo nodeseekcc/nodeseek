@@ -1,0 +1,216 @@
+.editor {
+  position: relative;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.editor:focus-within {
+  border-color: var(--brand);
+  outline: 2px solid color-mix(in srgb, var(--brand) 35%, transparent);
+}
+
+.editor-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+  border-radius: 8px 8px 0 0;
+  overflow-x: auto;
+}
+
+.editor-tabs {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+}
+
+.editor-tabs button,
+.editor-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.editor-tabs button {
+  padding: 0 10px;
+  white-space: nowrap;
+  font-size: 13.5px;
+}
+
+.editor-tabs button[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: var(--shadow);
+}
+
+.editor-tools {
+  display: flex;
+  gap: 1px;
+}
+
+.editor-tool {
+  flex-shrink: 0;
+  width: 30px;
+}
+
+.editor-tool:hover,
+.editor-tabs button:hover {
+  color: var(--brand);
+  background: var(--surface);
+}
+
+.is-preview .editor-tools {
+  visibility: hidden;
+}
+
+.form .editor .editor-input {
+  display: block;
+  width: 100%;
+  min-height: 120px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  resize: vertical;
+  background: transparent;
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.editor-preview {
+  min-height: 120px;
+  padding: 10px 14px;
+}
+
+.editor-preview .muted {
+  color: var(--muted);
+}
+
+.editor-hint {
+  padding: 4px 10px 6px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.editor-pop {
+  position: absolute;
+  top: 40px;
+  right: 6px;
+  z-index: 40;
+  width: min(380px, calc(100% - 12px));
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 10px 30px rgb(15 23 42 / 18%);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.sticker-tabs {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 6px;
+  overflow-x: auto;
+}
+
+.sticker-tabs button {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sticker-tabs button[aria-selected="true"] {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.sticker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+  gap: 4px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.sticker-grid button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  padding: 3px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+
+.sticker-grid button:hover {
+  background: var(--surface-2);
+}
+
+.sticker-grid img,
+.sticker-grid video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.mention-list {
+  position: absolute;
+  left: 8px;
+  bottom: 30px;
+  z-index: 40;
+  min-width: 180px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 10px 30px rgb(15 23 42 / 18%);
+}
+
+.mention-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 5px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.mention-list li[aria-selected="true"],
+.mention-list li:hover {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+@media (max-width: 480px) {
+  .editor-tool[data-tool="list"],
+  .editor-tool[data-tool="image"] {
+    display: none;
+  }
+
+  .editor-tabs button {
+    padding: 0 8px;
+  }
+}

@@ -37,12 +37,13 @@
 <div class="preview-bar">你正在使用新版界面（预览） · <a href="?ui=classic">返回旧版</a></div>
 {{template "header" .}}
 {{block "catnav" .}}{{end}}
-<div class="container shell">
+<div class="container shell{{block "shellClass" .}}{{end}}">
 <main id="main">{{block "main" .}}{{end}}</main>
 {{block "sidebar" .}}{{template "sidebarDefault" .}}{{end}}
 </div>
 {{template "footer" .}}
-{{.Site.BodyExtra}}
+{{if and .User .User.Admin}}<script src="/static/js/admin-panel.js" defer></script>
+{{end}}{{.Site.BodyExtra}}
 </body>
 </html>
 {{end}}

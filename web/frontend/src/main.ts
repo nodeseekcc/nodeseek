@@ -16,7 +16,16 @@ function initSearchToggle(): void {
   form.querySelector('input')?.addEventListener('blur', () => form.classList.remove('open'))
 }
 
+function initPage(): void {
+  const auth = document.querySelector<HTMLFormElement>('form[data-auth]')
+  if (auth) void import('./pages/auth').then((m) => m.initAuth(auth))
+  const compose = document.querySelector<HTMLFormElement>('form[data-compose=discussion]')
+  if (compose) void import('./pages/compose').then((m) => m.initCompose(compose))
+  if (document.getElementById('thread-data')) void import('./pages/thread').then((m) => m.initThread())
+}
+
 initTheme()
 initSearchToggle()
+initPage()
 refreshTimes()
 setInterval(refreshTimes, 60_000)

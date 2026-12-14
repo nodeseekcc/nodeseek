@@ -48,6 +48,11 @@
 <div class="floor-head"><a class="author" href="/space/{{$f.Poster.ID}}">{{$f.Poster.Name}}</a>{{if $f.IsOP}}<span class="badge badge-op">楼主</span>{{end}}{{range $f.Poster.Roles}}<span class="badge role-{{.Name}}">{{.DisplayText}}</span>{{end}}{{if $f.Pinned}}<span class="badge badge-brand">置顶</span>{{end}}{{if $f.Hot}}<span class="badge badge-warn">热门</span>{{end}}<time datetime="{{$f.CreatedISO}}" title="{{$f.CreatedFormatted}}" data-rel>{{rel $f.CreatedISO}}</time>{{if $f.Edited}}<span title="{{$f.EditedFormatted}}{{with $f.EditedBy}} 由 {{.}}{{end}} 编辑">已编辑</span>{{end}}{{if $f.Floor}}<a class="floor-no" href="#{{$f.Floor}}">#{{$f.Floor}}</a>{{end}}</div>
 <div class="prose">{{$f.HTML}}</div>
 {{with $f.Signature}}<div class="signature prose">{{.}}</div>
-{{end}}{{with .R}}<div class="floor-foot"><span class="reaction{{if .Liked}} on{{end}}" title="点赞"><svg class="icon icon-sm"><use href="#i-thumbs-up"/></svg>{{.LikeCount}}</span><span class="reaction{{if .Disliked}} on{{end}}" title="点踩"><svg class="icon icon-sm"><use href="#i-thumbs-down"/></svg>{{.DislikeCount}}</span>{{if .UpvoteCount}}<span class="reaction{{if .Upvoted}} on{{end}}" title="星辰"><svg class="icon icon-sm"><use href="#i-star"/></svg>{{.UpvoteCount}}</span>{{end}}</div>
+{{end}}{{with .R}}<div class="floor-foot">
+<button class="reaction{{if .Liked}} on{{end}}" type="button" data-react="like" title="加鸡腿" aria-pressed="{{.Liked}}"><svg class="icon icon-sm"><use href="#i-thumbs-up"/></svg><span>{{.LikeCount}}</span></button>
+<button class="reaction{{if .Disliked}} on{{end}}" type="button" data-react="dislike" title="反对" aria-pressed="{{.Disliked}}"><svg class="icon icon-sm"><use href="#i-thumbs-down"/></svg><span>{{.DislikeCount}}</span></button>
+<button class="reaction{{if .Upvoted}} on{{end}}" type="button" data-react="upvote" title="赠送星辰" aria-pressed="{{.Upvoted}}"><svg class="icon icon-sm"><use href="#i-star"/></svg><span>{{.UpvoteCount}}</span></button>
+<span class="floor-actions"><button class="act" type="button" data-act="reply"><svg class="icon icon-sm"><use href="#i-reply"/></svg><span>回复</span></button><button class="act" type="button" data-act="quote"><svg class="icon icon-sm"><use href="#i-quote"/></svg><span>引用</span></button><button class="act act-more" type="button" data-act="menu" aria-haspopup="menu" aria-expanded="false" aria-label="更多操作"><svg class="icon icon-sm"><use href="#i-more"/></svg></button></span>
+</div>
 {{end}}</div>
 </div>{{end}}

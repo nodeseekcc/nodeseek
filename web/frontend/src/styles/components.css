@@ -336,7 +336,8 @@
   scroll-margin-top: calc(var(--header-h) + 12px);
 }
 
-.floor:target {
+.floor:target,
+.floor.is-target {
   background: color-mix(in srgb, var(--brand-soft) 60%, var(--surface));
 }
 
@@ -370,9 +371,37 @@
 
 .floor-foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   margin-top: 10px;
+}
+
+.floor-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.floor-actions .act {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.floor-actions .act:hover,
+.floor-actions .act[aria-expanded="true"] {
+  background: var(--surface-2);
+  color: var(--brand);
 }
 
 .reaction {
@@ -386,6 +415,19 @@
   background: var(--surface);
   color: var(--muted);
   font-size: 13px;
+}
+
+.reaction {
+  cursor: pointer;
+}
+
+.reaction:hover:not(.on) {
+  border-color: var(--border-strong);
+  color: var(--text-2);
+}
+
+.reaction[aria-busy="true"] {
+  opacity: 0.6;
 }
 
 .reaction.on {
@@ -623,4 +665,335 @@
   padding: 0 16px 12px;
   font-size: 12.5px;
   color: var(--muted);
+}
+
+/* ---- thread actions ---- */
+.thread-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.thread-title h1 {
+  flex: 1;
+  min-width: 0;
+}
+
+.thread-title .collect {
+  margin-top: 10px;
+  flex-shrink: 0;
+}
+
+.btn-sm {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.btn.on {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.menu {
+  position: absolute;
+  z-index: 60;
+  min-width: 140px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(15 23 42 / 14%);
+}
+
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--text);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu button:hover,
+.menu button:focus-visible {
+  background: var(--surface-2);
+  color: var(--brand);
+  outline: none;
+}
+
+.reply-box .form {
+  gap: 10px;
+}
+
+.reply-as {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.reply-as b {
+  color: var(--text);
+}
+
+.floor-edit {
+  margin-top: 8px;
+}
+
+/* ---- forms ---- */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.field > span,
+.field > label,
+.field > .label {
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.field small,
+.hint {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.form input:not([type="checkbox"], [type="radio"]),
+.form select,
+.form textarea {
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+}
+
+.form input:focus,
+.form select:focus,
+.form textarea:focus {
+  outline: 2px solid color-mix(in srgb, var(--brand) 35%, transparent);
+  outline-offset: 0;
+  border-color: var(--brand);
+}
+
+.input-group {
+  display: flex;
+  gap: 8px;
+}
+
+.input-group input {
+  flex: 1;
+}
+
+.input-group .btn {
+  height: auto;
+  min-width: 112px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.check a {
+  color: var(--brand);
+}
+
+.form-error {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+  color: var(--danger);
+  font-size: 13.5px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.form-foot {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.form-foot a {
+  color: var(--brand);
+}
+
+.auth-card {
+  max-width: 420px;
+  margin: 24px auto 0;
+  padding: 24px 24px 20px;
+}
+
+.auth-card h1 {
+  margin-bottom: 14px;
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.auth-card .tabs {
+  justify-content: center;
+  margin: 0 -24px 18px;
+}
+
+.turnstile {
+  min-height: 65px;
+}
+
+.compose .card-head h1 {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.compose .form {
+  padding: 18px 20px 20px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---- dialog / toast ---- */
+.dialog {
+  width: min(440px, calc(100vw - 32px));
+  margin: auto;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 20px 50px rgb(15 23 42 / 25%);
+}
+
+.dialog::backdrop {
+  background: rgb(15 23 42 / 45%);
+}
+
+.dialog h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.radio-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px 12px;
+}
+
+.toasts {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.toast {
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 9px 16px;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #fff;
+  font-size: 14px;
+  box-shadow: 0 6px 20px rgb(15 23 42 / 25%);
+  animation: toast-in 0.18s ease-out;
+  transition: opacity 0.3s;
+}
+
+:root[data-theme="dark"] .toast {
+  background: #e5e7eb;
+  color: #0f172a;
+}
+
+.toast-error {
+  background: var(--danger) !important;
+  color: #fff !important;
+}
+
+.toast.out {
+  opacity: 0;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* admin-panel.js styles its dialog for the classic dark class */
+:root[data-theme="dark"] .nsk-admin {
+  background: var(--surface);
+  color: var(--text);
+}
+
+@media (max-width: 640px) {
+  .floor-actions .act:not(.act-more) {
+    padding: 0 6px;
+  }
+
+  .floor-actions .act span {
+    display: none;
+  }
+
+  .auth-card {
+    margin-top: 8px;
+    padding: 20px 16px 16px;
+  }
+
+  .auth-card .tabs {
+    margin: 0 -16px 16px;
+  }
+
+  .compose .form {
+    padding: 14px;
+  }
 }

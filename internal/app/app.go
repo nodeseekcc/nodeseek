@@ -310,6 +310,8 @@ func (a *App) apiRoutes(r chi.Router) {
 	r.Get("/fans/{type}", a.auth(a.apiFansList))
 
 	// content
+	r.Post("/next/preview", a.auth(a.apiNextPreview))
+	r.Get("/next/stickers", a.apiNextStickers)
 	r.Post("/content/new-discussion", a.auth(a.apiNewDiscussion))
 	r.Post("/content/new-comment", a.auth(a.apiNewComment))
 	r.Post("/content/edit-discussion", a.auth(a.apiEditDiscussion))

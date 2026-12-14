@@ -3,7 +3,7 @@
 <article class="card" style="margin-top:10px">
 <header class="thread-head">
 <div>{{if $d.Post.Pinned}}<span class="badge badge-brand">置顶</span> {{end}}{{if $d.Post.Award}}<span class="badge badge-award">精华</span> {{end}}{{if $d.Post.Locked}}<span class="badge">已锁定</span> {{end}}{{if eq $d.Post.Rank 255}}<span class="badge badge-warn">私有</span>{{else if gt $d.Post.Rank 0}}<span class="badge badge-warn">Lv{{$d.Post.Rank}} 可见</span>{{end}}</div>
-<h1>{{$pd.Title}}</h1>
+<div class="thread-title"><h1>{{$pd.Title}}</h1>{{if .User}}<button class="btn btn-sm collect{{if $pd.Collected}} on{{end}}" type="button" data-act="collect" aria-pressed="{{$pd.Collected}}" title="收藏"><svg class="icon icon-sm"><use href="#i-bookmark"/></svg><span>{{if $pd.Collected}}已收藏{{else}}收藏{{end}}</span></button>{{end}}</div>
 <div class="topic-meta"><a href="/space/{{$pd.OP.UID}}">{{$pd.OP.Name}}</a><span class="sep"></span><time datetime="{{.Next.PostCreated}}" data-rel>{{rel .Next.PostCreated}}</time><span class="sep"></span><span>{{num $pd.Views}} 浏览</span><span class="sep"></span><span>{{add $d.Post.CommentCount -1}} 回复</span>{{if $pd.CollectionCount}}<span class="sep"></span><span>{{$pd.CollectionCount}} 收藏</span>{{end}}</div>
 </header>
 {{with $d.Main}}{{template "floor" (dict "F" . "R" (index $root.Next.Reactions .ID))}}{{end}}
@@ -14,5 +14,14 @@
 {{range $d.Comments}}{{template "floor" (dict "F" . "R" (index $root.Next.Reactions .ID))}}
 {{end}}</section>{{end}}
 {{template "pager" $d.PagerBottom}}
-<section class="card reply-cta" style="margin-top:16px">{{if .User}}<span>新版界面暂不支持回复，即将上线。</span><a class="btn btn-primary" href="?ui=classic">在旧版中回复</a>{{else}}<span>登录后参与讨论</span><a class="btn btn-primary" href="/signIn.html">登录</a>{{end}}</section>
+{{if not .User}}<section class="card reply-cta" style="margin-top:16px"><span>登录后参与讨论</span><a class="btn btn-primary" href="/signIn.html">登录</a></section>
+{{else if and $d.Post.Locked (not .User.Admin)}}<section class="card reply-cta" style="margin-top:16px"><span>该主题已锁定，无法回复</span></section>
+{{else}}<section class="card reply-box" id="reply" aria-label="发表回复" style="margin-top:16px">
+<form class="card-body form" data-compose="comment" novalidate>
+<div class="reply-as"><img class="avatar" src="/avatar/{{.User.ID}}.png" alt="" width="28" height="28"><span>以 <b>{{.User.Name}}</b> 的身份回复</span></div>
+<div data-editor data-draft="reply-{{$pd.PostID}}" data-placeholder="写下你的回复…（Ctrl+Enter 发送）"></div>
+<p class="form-error" role="alert" hidden></p>
+<div class="form-actions"><button class="btn btn-primary" type="submit">回复</button></div>
+</form></section>
+{{end}}<script type="application/json" id="thread-data">{{.Next.Thread}}</script>
 {{end}}

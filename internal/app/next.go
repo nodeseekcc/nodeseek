@@ -55,6 +55,13 @@ var nextFuncs = template.FuncMap{
 	"num":  fmtCount,
 	"dict": dict,
 	"add":  func(a, b int) int { return a + b },
+	"seq": func(from, to int) []int {
+		var out []int
+		for i := from; i <= to; i++ {
+			out = append(out, i)
+		}
+		return out
+	},
 	"iso":  isoTime,
 	"date": func(t time.Time) string { return t.In(cst).Format("2006-01-02") },
 }
@@ -166,6 +173,13 @@ type nextView struct {
 	Reactions   map[int64]*pdComment
 	Featured    []rotateTopic
 	Profile     *profileView
+
+	// phase 2: interactive pages
+	Thread         template.JS // JSON for thread.ts, see threadJSON
+	Turnstile      string      // site key; empty disables the widget
+	Cats           []Category  // categories the viewer may post in
+	MaxRank        int
+	InviteRequired bool
 }
 
 type profileView struct {
@@ -180,7 +194,7 @@ type profileView struct {
 
 func (a *App) renderNext(w http.ResponseWriter, r *http.Request, name string, p *Page) {
 	t := a.tplNext[name]
-	nv := &nextView{Assets: a.nextAssets, SiteDesc: a.siteDescription()}
+	nv := &nextView{Assets: a.nextAssets, SiteDesc: a.siteDescription(), Turnstile: a.cfg.TurnstileSiteKey}
 	if c, err := r.Cookie("colorscheme"); err == nil && (c.Value == "dark" || c.Value == "light") {
 		nv.Theme = c.Value
 	}
@@ -344,6 +358,7 @@ func (a *App) buildSEO(r *http.Request, name string, p *Page) {
 			nv.Reactions[pd.Comments[i].CommentID] = &pd.Comments[i]
 		}
 		nv.PostCreated = isoTime(d.Post.CreatedAt)
+		nv.Thread = threadJSON(currentUser(r), d.Post, pd)
 		n := pd.PostPage
 		if d.PagerTop != nil {
 			s.Prev, s.NextURL = abs(d.PagerTop.Prev), abs(d.PagerTop.Next)
@@ -389,6 +404,21 @@ func (a *App) buildSEO(r *http.Request, name string, p *Page) {
 				post["comment"] = comments
 			}
 			s.JSONLD = append(s.JSONLD, ldJSON(post))
+		}
+
+	case "signIn", "emailSignIn":
+		s.Title = "登录 - " + site
+		s.Robots = "noindex, follow"
+	case "register":
+		s.Title = "注册 - " + site
+		s.Description = "注册 " + site + " 账号，参与讨论"
+		nv.InviteRequired = a.inviteRequired(r.Context())
+	case "new_discussion":
+		s.Title = "发布主题 - " + site
+		s.Robots = "noindex, nofollow"
+		nv.Cats = p.LeftCategories
+		if me := currentUser(r); me != nil {
+			nv.MaxRank = me.Rank()
 		}
 
 	case "space":
