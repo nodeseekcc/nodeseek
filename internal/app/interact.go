@@ -11,12 +11,12 @@ import (
 	"time"
 )
 
-// Phase 2 of the next UI: the data and small endpoints the interactive
-// pages (sign-in, register, editor, thread actions) need.
+// Data and small endpoints for the interactive pages (sign-in, register,
+// editor, thread actions).
 
-// nextFloor describes one floor of the current page for thread.ts. The raw
+// threadFloor describes one floor of the current page for thread.ts. The raw
 // markdown is only sent for floors the viewer may edit.
-type nextFloor struct {
+type threadFloor struct {
 	Floor  int     `json:"f"`
 	UID    int64   `json:"uid"`
 	Name   string  `json:"name"`
@@ -25,31 +25,31 @@ type nextFloor struct {
 	MD     *string `json:"md,omitempty"`
 }
 
-type nextThread struct {
-	PostID    int64               `json:"postId"`
-	Page      int                 `json:"page"`
-	Title     string              `json:"title"`
-	Rank      int                 `json:"rank"`
-	Locked    bool                `json:"locked"`
-	Me        int64               `json:"me"`
-	Admin     bool                `json:"admin"`
-	MaxRank   int                 `json:"maxRank"`
-	OP        int64               `json:"op"`
-	Collected bool                `json:"collected"`
-	Floors    map[int64]nextFloor `json:"floors"`
+type threadInfo struct {
+	PostID    int64                 `json:"postId"`
+	Page      int                   `json:"page"`
+	Title     string                `json:"title"`
+	Rank      int                   `json:"rank"`
+	Locked    bool                  `json:"locked"`
+	Me        int64                 `json:"me"`
+	Admin     bool                  `json:"admin"`
+	MaxRank   int                   `json:"maxRank"`
+	OP        int64                 `json:"op"`
+	Collected bool                  `json:"collected"`
+	Floors    map[int64]threadFloor `json:"floors"`
 }
 
 func threadJSON(me *Member, post *Post, pd *postData) template.JS {
-	t := nextThread{
+	t := threadInfo{
 		PostID: pd.PostID, Page: pd.PostPage, Title: pd.Title, Rank: post.Rank, Locked: post.Locked,
-		OP: post.MemberID, Collected: pd.Collected, Floors: map[int64]nextFloor{},
+		OP: post.MemberID, Collected: pd.Collected, Floors: map[int64]threadFloor{},
 	}
 	if me != nil {
 		t.Me, t.Admin, t.MaxRank = me.ID, me.Admin(), me.Rank()
 	}
 	for i := range pd.Comments {
 		c := &pd.Comments[i]
-		f := nextFloor{Floor: c.FloorIndex, UID: c.Poster.UID, Name: c.Poster.Name, Mine: c.Poster.IsMe, Pinned: c.Pined}
+		f := threadFloor{Floor: c.FloorIndex, UID: c.Poster.UID, Name: c.Poster.Name, Mine: c.Poster.IsMe, Pinned: c.Pined}
 		if me != nil && (c.Poster.IsMe || me.Admin()) && c.Markdown != "" {
 			md := c.Markdown
 			f.MD = &md
@@ -59,17 +59,8 @@ func threadJSON(me *Member, post *Post, pd *postData) template.JS {
 	return ldJSON(t)
 }
 
-// renderName picks the next template for pages that the classic UI renders
-// through the shared "blank" shell.
-func (a *App) renderName(r *http.Request, pageType, classic string) string {
-	if a.nextUI(r) && a.tplNext[pageType] != nil {
-		return pageType
-	}
-	return classic
-}
-
-// apiNextPreview renders markdown for the editor's preview tab.
-func (a *App) apiNextPreview(w http.ResponseWriter, r *http.Request) {
+// apiPreview renders markdown for the editor's preview tab.
+func (a *App) apiPreview(w http.ResponseWriter, r *http.Request) {
 	me := currentUser(r)
 	var body struct {
 		Content string `json:"content"`
@@ -115,9 +106,9 @@ var (
 	stickerList []stickerGroup
 )
 
-// apiNextStickers lists the sticker images the deployer put under
+// apiStickers lists the sticker images the deployer put under
 // static/image/sticker/<group>/. Codes match the markdown syntax :xhj001:.
-func (a *App) apiNextStickers(w http.ResponseWriter, r *http.Request) {
+func (a *App) apiStickers(w http.ResponseWriter, r *http.Request) {
 	stickerOnce.Do(func() {
 		stickerList = []stickerGroup{}
 		for _, g := range stickerGroups {

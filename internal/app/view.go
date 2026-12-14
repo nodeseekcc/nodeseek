@@ -1,8 +1,8 @@
 package app
 
-// The rewritten frontend ("next"). Pages are rendered here from the same
-// handlers and page data as the classic UI. Until it replaces the classic UI
-// it is opt-in: ?ui=next sets a cookie, ?ui=classic clears it.
+// Server-rendered pages. Handlers build a Page; render adds the view
+// model, SEO data and the Vite assets of web/frontend, then executes the
+// page template.
 
 import (
 	"bytes"
@@ -12,6 +12,7 @@ import (
 	"io/fs"
 	"log"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -19,15 +20,15 @@ import (
 	"time"
 )
 
-const nextEntry = "src/main.ts"
+const frontendEntry = "src/main.ts"
 
-type nextAssets struct {
+type frontendAssets struct {
 	JS  string
 	CSS []string
 }
 
-// loadNextAssets reads the Vite manifest of web/frontend's build.
-func loadNextAssets(publicDir string) (*nextAssets, error) {
+// loadFrontendAssets reads the Vite manifest of web/frontend's build.
+func loadFrontendAssets(publicDir string) (*frontendAssets, error) {
 	b, err := os.ReadFile(filepath.Join(publicDir, "static", "next", ".vite", "manifest.json"))
 	if err != nil {
 		return nil, err
@@ -39,18 +40,18 @@ func loadNextAssets(publicDir string) (*nextAssets, error) {
 	if err := json.Unmarshal(b, &m); err != nil {
 		return nil, err
 	}
-	e, ok := m[nextEntry]
+	e, ok := m[frontendEntry]
 	if !ok {
-		return nil, fmt.Errorf("manifest has no %s", nextEntry)
+		return nil, fmt.Errorf("manifest has no %s", frontendEntry)
 	}
-	out := &nextAssets{JS: "/static/next/" + e.File}
+	out := &frontendAssets{JS: "/static/next/" + e.File}
 	for _, c := range e.CSS {
 		out.CSS = append(out.CSS, "/static/next/"+c)
 	}
 	return out, nil
 }
 
-var nextFuncs = template.FuncMap{
+var tplFuncs = template.FuncMap{
 	"rel":  relISO,
 	"num":  fmtCount,
 	"dict": dict,
@@ -65,6 +66,9 @@ var nextFuncs = template.FuncMap{
 	"iso":   isoTime,
 	"date":  func(t time.Time) string { return t.In(cst).Format("2006-01-02") },
 	"stamp": func(t time.Time) string { return t.In(cst).Format("2006-01-02 15:04") },
+	"floorURL": func(post int64, floor int) string {
+		return "/post-" + itoa(post) + "-" + itoa(pageOfFloor(floor)) + "#" + itoa(floor)
+	},
 }
 
 func dict(kv ...any) map[string]any {
@@ -75,9 +79,9 @@ func dict(kv ...any) map[string]any {
 	return m
 }
 
-func loadNextTemplates(fsys fs.FS) (map[string]*template.Template, error) {
-	base := template.New("next").Funcs(nextFuncs)
-	for _, n := range []string{"next/layout.tmpl", "next/partials.tmpl", "next/icons.tmpl"} {
+func loadTemplates(fsys fs.FS) (map[string]*template.Template, error) {
+	base := template.New("next").Funcs(tplFuncs)
+	for _, n := range []string{"layout.tmpl", "partials.tmpl", "icons.tmpl"} {
 		b, err := fs.ReadFile(fsys, n)
 		if err != nil {
 			return nil, err
@@ -86,7 +90,7 @@ func loadNextTemplates(fsys fs.FS) (map[string]*template.Template, error) {
 			return nil, err
 		}
 	}
-	pages, err := fs.Glob(fsys, "next/pages/*.tmpl")
+	pages, err := fs.Glob(fsys, "pages/*.tmpl")
 	if err != nil {
 		return nil, err
 	}
@@ -108,43 +112,21 @@ func loadNextTemplates(fsys fs.FS) (map[string]*template.Template, error) {
 	return out, nil
 }
 
-// initNext enables the next UI when both its templates and its build exist.
-func (a *App) initNext() {
-	assets, err := loadNextAssets(a.cfg.PublicDir)
+// initTemplates loads the page templates and the frontend build. Without a build
+// (web/frontend, `make frontend`) pages render without CSS and JavaScript.
+func (a *App) initTemplates() error {
+	tpl, err := loadTemplates(a.templateFS())
 	if err != nil {
-		log.Printf("next UI disabled: %v (run `make frontend-next`)", err)
-		return
+		return err
 	}
-	tpl, err := loadNextTemplates(a.templateFS())
+	a.tpl = tpl
+	assets, err := loadFrontendAssets(a.cfg.PublicDir)
 	if err != nil {
-		log.Printf("next UI disabled: %v", err)
-		return
+		log.Printf("WARNING: frontend build missing, pages have no CSS or JS: %v (run `make frontend`)", err)
+		assets = &frontendAssets{}
 	}
-	a.nextAssets, a.tplNext = assets, tpl
-}
-
-func (a *App) nextUI(r *http.Request) bool {
-	if a.tplNext == nil {
-		return false
-	}
-	if v := r.URL.Query().Get("ui"); v != "" {
-		return v == "next"
-	}
-	c, err := r.Cookie("ui")
-	return err == nil && c.Value == "next"
-}
-
-// uiToggle remembers ?ui=next / ?ui=classic.
-func (a *App) uiToggle(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Query().Get("ui") {
-		case "next":
-			http.SetCookie(w, &http.Cookie{Name: "ui", Value: "next", Path: "/", MaxAge: 365 * 86400, SameSite: http.SameSiteLaxMode, Secure: a.cfg.CookieSecure})
-		case "classic":
-			http.SetCookie(w, &http.Cookie{Name: "ui", Value: "", Path: "/", MaxAge: -1})
-		}
-		next.ServeHTTP(w, r)
-	})
+	a.frontendAssets = assets
+	return nil
 }
 
 // ---- view model -----------------------------------------------------------
@@ -159,8 +141,8 @@ type seoInfo struct {
 	JSONLD             []template.JS
 }
 
-type nextView struct {
-	Assets   *nextAssets
+type pageView struct {
+	Assets   *frontendAssets
 	SEO      seoInfo
 	Theme    string // "", "light" or "dark"
 	Unread   int
@@ -168,6 +150,7 @@ type nextView struct {
 	Heading  string
 	Sub      string
 	SiteDesc string
+	Path     string // request URI, for sign-in redirects
 
 	PostData    *postData
 	PostCreated string
@@ -175,37 +158,46 @@ type nextView struct {
 	Featured    []rotateTopic
 	Profile     *profileView
 
-	// phase 2: interactive pages
+	// interactive pages
 	Thread         template.JS // JSON for thread.ts, see threadJSON
 	Turnstile      string      // site key; empty disables the widget
 	Cats           []Category  // categories the viewer may post in
 	MaxRank        int
 	InviteRequired bool
 
-	// phase 3
+	// inbox and settings
 	Notify   *notifyView
 	Settings *settingsView
 }
 
 type profileView struct {
-	Member   *Member
-	Level    int
-	Followed bool
-	Readme   template.HTML
-	Posts    []postItem
-	Pager    *pager
-	Self     bool
+	Member      *Member
+	Level       int
+	Followed    bool
+	Readme      template.HTML
+	Tab         string // "", "comments" or "collections"
+	Posts       []postItem
+	Comments    []spaceComment
+	Collections []spaceCollection
+	Pager       *pager
+	Self        bool
+	Claim       *nsProfile // set while a synced NodeSeek profile can be claimed
+	Page        int
+	URL         string // canonical path of this tab and page
 }
 
-func (a *App) renderNext(w http.ResponseWriter, r *http.Request, name string, p *Page) {
-	t := a.tplNext[name]
-	nv := &nextView{Assets: a.nextAssets, SiteDesc: a.siteDescription(), Turnstile: a.cfg.TurnstileSiteKey}
+func (a *App) render(w http.ResponseWriter, r *http.Request, name string, p *Page, status int) {
+	t := a.tpl[name]
+	if t == nil {
+		log.Printf("render: no template %q", name)
+		http.Error(w, "Internal Server Error", 500)
+		return
+	}
+	nv := &pageView{Assets: a.frontendAssets, SiteDesc: a.siteDescription(), Turnstile: a.cfg.TurnstileSiteKey, Path: r.URL.RequestURI()}
 	if c, err := r.Cookie("colorscheme"); err == nil && (c.Value == "dark" || c.Value == "light") {
 		nv.Theme = c.Value
 	}
-	if cu, ok := p.cfg.User.(configUser); ok {
-		nv.Unread = cu.UnViewedCount.All
-	}
+	nv.Unread = p.cfg.Unread
 	if p.cfg.RotateTopics != nil {
 		nv.Featured = *p.cfg.RotateTopics
 		if len(nv.Featured) > 6 {
@@ -215,8 +207,8 @@ func (a *App) renderNext(w http.ResponseWriter, r *http.Request, name string, p 
 	if pv, ok := p.Data.(*profileView); ok {
 		nv.Profile = pv
 	}
-	p.Next = nv
-	if !a.loadNextData(w, r, name, nv) {
+	p.View = nv
+	if !a.loadPageData(w, r, name, nv) {
 		return
 	}
 	a.buildSEO(r, name, p)
@@ -229,6 +221,9 @@ func (a *App) renderNext(w http.ResponseWriter, r *http.Request, name string, p 
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Vary", "Cookie")
+	if status != 0 {
+		w.WriteHeader(status)
+	}
 	w.Write(buf.Bytes())
 }
 
@@ -280,7 +275,7 @@ func pagerCur(pg *pager) int {
 func (a *App) buildSEO(r *http.Request, name string, p *Page) {
 	base := a.cfg.SiteURL
 	site := a.cfg.SiteName
-	nv := p.Next
+	nv := p.View
 	s := &nv.SEO
 	s.Canonical = base + r.URL.Path
 	s.OGType = "website"
@@ -456,6 +451,7 @@ func (a *App) buildSEO(r *http.Request, name string, p *Page) {
 		s.Description = p.Description
 	case "findUser":
 		s.Title = "查找用户 - " + site
+		nv.Query = r.URL.Query().Get("t")
 		s.Robots = "noindex, follow"
 	case "notification":
 		s.Title = "通知 - " + site
@@ -477,8 +473,16 @@ func (a *App) buildSEO(r *http.Request, name string, p *Page) {
 			break
 		}
 		m := pv.Member
-		n := pagerCur(pv.Pager)
-		s.Title = paged(m.Name+" 的主页", n) + " - " + site
+		s.Canonical = base + pv.URL
+		switch pv.Tab {
+		case "comments":
+			s.Title = paged(m.Name+" 的回复", pv.Page) + " - " + site
+		case "collections":
+			s.Title = paged("我的收藏", pv.Page) + " - " + site
+			s.Robots = "noindex, nofollow"
+		default:
+			s.Title = paged(m.Name+" 的主页", pv.Page) + " - " + site
+		}
 		if bio := strings.TrimSpace(derefStr(m.Bio)); bio != "" {
 			s.Description = truncRunes(bio, 158)
 		} else {
@@ -505,12 +509,15 @@ func (a *App) buildSEO(r *http.Request, name string, p *Page) {
 	}
 	if s.Title == "" {
 		s.Title = p.Title
+		if p.Title != site {
+			s.Title += " - " + site
+		}
 	}
 }
 
 // ---- profile page -----------------------------------------------------------
 
-func (a *App) pageSpaceNext(w http.ResponseWriter, r *http.Request, uid int64) {
+func (a *App) pageSpaceView(w http.ResponseWriter, r *http.Request, uid int64) {
 	ctx := r.Context()
 	m, err := a.loadMember(ctx, uid)
 	if err != nil {
@@ -518,7 +525,7 @@ func (a *App) pageSpaceNext(w http.ResponseWriter, r *http.Request, uid int64) {
 		return
 	}
 	if m == nil {
-		expressNotFound(w, r)
+		a.notFound(w, r)
 		return
 	}
 	page, _ := strconv.Atoi(r.URL.Query().Get("page"))
@@ -527,33 +534,88 @@ func (a *App) pageSpaceNext(w http.ResponseWriter, r *http.Request, uid int64) {
 	}
 	me := currentUser(r)
 	pv := &profileView{Member: m, Level: m.Rank(), Followed: a.isFollowing(ctx, me, uid), Self: me != nil && me.ID == uid}
-	if !m.HideAll {
+	pv.Tab, pv.Page = r.URL.Query().Get("tab"), page
+	base := "/space/" + itoa(uid)
+	tabURL := func(n int) string {
+		q := url.Values{}
+		if pv.Tab != "" {
+			q.Set("tab", pv.Tab)
+		}
+		if n > 1 {
+			q.Set("page", itoa(n))
+		}
+		if len(q) == 0 {
+			return base
+		}
+		return base + "?" + q.Encode()
+	}
+	// comments and collections have no total count: fetch one extra row
+	// to know whether there is a next page
+	more := func(n int) *pager {
+		pg := &pager{}
+		if page > 1 {
+			pg.Prev = tabURL(page - 1)
+		}
+		if n > spacePageSize {
+			pg.Next = tabURL(page + 1)
+		}
+		return pg
+	}
+	switch {
+	case m.HideAll && !pv.Self:
+	case pv.Tab == "":
 		posts, pages, err := a.listPosts(ctx, me, listQuery{where: ` AND p.member_id = $1`, args: []any{uid}, page: page, postTime: true})
 		if err != nil {
 			a.serverError(w, err)
 			return
 		}
 		if page > pages {
-			expressNotFound(w, r)
+			a.notFound(w, r)
 			return
 		}
 		pv.Posts = posts
-		pv.Pager = buildPager("", page, pages, isMobile(r), func(n int) string {
-			if n == 1 {
-				return "/space/" + itoa(uid)
-			}
-			return "/space/" + itoa(uid) + "?page=" + itoa(n)
-		})
-		if rd := strings.TrimSpace(derefStr(m.Readme)); rd != "" {
+		pv.Pager = buildPager("", page, pages, isMobile(r), tabURL)
+	case pv.Tab == "comments":
+		cs, err := a.memberComments(ctx, me, uid, page, spacePageSize+1)
+		if err != nil {
+			a.serverError(w, err)
+			return
+		}
+		pv.Pager = more(len(cs))
+		if len(cs) > spacePageSize {
+			cs = cs[:spacePageSize]
+		}
+		pv.Comments = cs
+	case pv.Tab == "collections" && pv.Self:
+		cs, err := a.memberCollections(ctx, uid, page, spacePageSize+1)
+		if err != nil {
+			a.serverError(w, err)
+			return
+		}
+		pv.Pager = more(len(cs))
+		if len(cs) > spacePageSize {
+			cs = cs[:spacePageSize]
+		}
+		pv.Collections = cs
+	default:
+		a.notFound(w, r)
+		return
+	}
+	if !m.HideAll {
+		if rd := strings.TrimSpace(derefStr(m.Readme)); rd != "" && pv.Tab == "" && page == 1 {
 			if h, err := a.md.Render(rd); err == nil {
 				pv.Readme = template.HTML(h)
 			}
 		}
 	}
+	if c, err := a.nsAvailableProfile(ctx, uid); err == nil {
+		pv.Claim = &c
+	}
+	pv.URL = tabURL(page)
 	p := a.newPage(r, "space", m.Name)
 	p.threeCol(a, r)
 	p.Data = pv
-	a.renderNext(w, r, "space", p)
+	a.render(w, r, "space", p, 0)
 }
 
 // ---- formatting -------------------------------------------------------------

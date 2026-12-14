@@ -354,12 +354,11 @@ func (a *App) listPage(w http.ResponseWriter, r *http.Request, pageType, title s
 		return
 	}
 	if q.page > pages {
-		expressNotFound(w, r)
+		a.notFound(w, r)
 		return
 	}
 	p := a.newPage(r, pageType, title)
 	p.threeCol(a, r)
-	p.L.EditorModules = true
 	ld := &listData{SortByPostTime: q.postTime, Posts: posts}
 	ld.PagerTop = buildPager("pager-top", q.page, pages, p.Mobile, urlFor)
 	ld.PagerBottom = buildPager("pager-bottom", q.page, pages, p.Mobile, urlFor)
@@ -390,19 +389,17 @@ func (a *App) rotateTopics(ctx context.Context, me *Member) []rotateTopic {
 func (a *App) pageHome(w http.ResponseWriter, r *http.Request) {
 	page, valid := pageParam(r)
 	if !valid {
-		expressNotFound(w, r)
+		a.notFound(w, r)
 		return
 	}
 	me := currentUser(r)
 	where, args := a.homeWhere(r.Context(), me)
 	q := listQuery{where: where, args: args, page: page, postTime: sortPref(w, r), pinned: true}
 	a.listPage(w, r, "list", a.cfg.SiteName, q, func(n int) string { return "/page-" + itoa(n) }, func(p *Page) {
-		p.L.Stardust = true
 		p.Data.(*listData).Carousel = true
 		rt := a.rotateTopics(r.Context(), me)
 		p.cfg.RotateTopics = &rt
 		if page == 1 && r.URL.Path == "/" {
-			p.ShowFriendCol = true
 			p.FooterFriends = a.footerFriends(r.Context())
 		}
 	})
@@ -413,18 +410,17 @@ func (a *App) pageCategory(w http.ResponseWriter, r *http.Request) {
 	cat := a.category(chi.URLParam(r, "cat"))
 	me := currentUser(r)
 	if !valid || cat == nil {
-		w.WriteHeader(404)
+		a.notFound(w, r)
 		return
 	}
 	if cat.LoginRequired && me == nil {
-		writeJSONStatus(w, 400, fail("Wrong category"))
+		http.Redirect(w, r, "/signIn.html?redirect="+url.QueryEscape(r.URL.RequestURI()), http.StatusFound)
 		return
 	}
 	q := listQuery{where: ` AND p.category = $1`, args: []any{cat.Key}, page: page, postTime: sortPref(w, r), pinned: true}
 	a.listPage(w, r, "list", cat.CnText+"版块", q, func(n int) string { return "/categories/" + cat.Key + "/page-" + itoa(n) }, func(p *Page) {
 		p.Description = cat.Description
 		p.CurrentCategory = cat.Key
-		p.L.Stardust = true
 		p.Data.(*listData).Carousel = true
 		rt := a.rotateTopics(r.Context(), me)
 		p.cfg.RotateTopics = &rt
@@ -434,7 +430,7 @@ func (a *App) pageCategory(w http.ResponseWriter, r *http.Request) {
 func (a *App) pageAward(w http.ResponseWriter, r *http.Request) {
 	page, valid := pageParam(r)
 	if !valid {
-		expressNotFound(w, r)
+		a.notFound(w, r)
 		return
 	}
 	q := listQuery{where: ` AND p.award`, page: page, postTime: sortPref(w, r)}

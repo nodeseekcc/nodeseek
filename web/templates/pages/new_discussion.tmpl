@@ -1,7 +1,14 @@
-{{define "bodyLeft"}}<!----> <!----> <!----> <div id="editor" data-mode="new-discussion"></div> <div class="post-content" style="padding:10px;border: 1px solid #888;border-radius:10px;margin: 30px 8px;box-shadow: 3px 3px 0 rgba(0,0,0,0.3);"><h2>重要提醒</h2> <ul><li>
-              敏感话题请发“<b>内版</b>”，可在板块选项中找到
-            </li> <li>
-              推广自己的发卡站，或者涉及大量出售，必须发在推广版块
-            </li> <li>
-              提倡理性讨论，禁止人身攻击
-            </li></ul> <p style="margin-left: 10px;">不遵守以上规则会被惩罚或者封号</p></div>{{end}}
+{{define "shellClass"}} shell-single{{end}}{{define "sidebar"}}{{/* no sidebar; an empty define would not override the block */}}{{""}}{{end}}
+{{define "main"}}<section class="card compose">
+<div class="card-head"><h1>发布主题</h1></div>
+<form class="card-body form" data-compose="discussion" novalidate>
+<label class="field"><span>标题</span><input name="title" maxlength="128" required autocomplete="off" placeholder="一句话说明主题"></label>
+<div class="field-row">
+<label class="field"><span>版块</span><select name="category" required><option value="">请选择版块</option>{{range .View.Cats}}<option value="{{.Key}}">{{.CnText}}</option>{{end}}</select></label>
+<label class="field"><span>阅读权限</span><select name="rank"><option value="0">所有人</option>{{range $i := seq 1 .View.MaxRank}}<option value="{{$i}}">Lv{{$i}} 及以上</option>{{end}}<option value="255">仅自己（私有，10 鸡腿）</option></select></label>
+</div>
+<div class="field"><span class="label">正文</span><div data-editor data-draft="new-discussion" data-placeholder="支持 Markdown。输入 @ 提及用户，:xhj001: 插入表情"></div></div>
+<p class="form-error" role="alert" hidden></p>
+<div class="form-actions"><a class="btn" href="/">取消</a><button class="btn btn-primary" type="submit">发布</button></div>
+</form>
+</section>{{end}}

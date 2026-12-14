@@ -2,9 +2,9 @@
 {{define "main"}}<section class="card auth-card">
 <h1>登录 {{.Site.Name}}</h1>
 <nav class="tabs" aria-label="登录方式"><a href="/signIn.html">密码登录</a><a href="/emailSignIn.html" aria-current="page">邮箱验证码</a></nav>
-<form class="form" data-auth="email" data-sitekey="{{.Next.Turnstile}}" novalidate>
+<form class="form" data-auth="email" data-sitekey="{{.View.Turnstile}}" novalidate>
 <label class="field"><span>邮箱</span><input name="email" type="email" autocomplete="email" required autofocus></label>
-{{if .Next.Turnstile}}<div class="turnstile" aria-label="人机验证"></div>{{end}}
+{{if .View.Turnstile}}<div class="turnstile" aria-label="人机验证"></div>{{end}}
 <div class="field"><label for="ec-code">验证码</label><div class="input-group"><input id="ec-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required><button class="btn" type="button" data-send-code="totp">发送验证码</button></div></div>
 <p class="form-error" role="alert" hidden></p>
 <button class="btn btn-primary btn-block" type="submit">登录</button>

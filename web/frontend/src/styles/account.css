@@ -465,3 +465,51 @@
     display: none;
   }
 }
+
+/* ---- profile: replies and saved topics ---- */
+.reply-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reply-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+}
+
+.reply-list li:first-child {
+  border-top: 0;
+}
+
+.reply-list .reply-title {
+  font-weight: 500;
+}
+
+.reply-list .reply-title:hover {
+  color: var(--brand);
+}
+
+.reply-list p {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--text-2);
+  font-size: 13.5px;
+  word-break: break-word;
+}
+
+.claim > p {
+  margin: 0 0 10px;
+}
+
+.claim .form {
+  margin-top: 14px;
+}
+
+.claim [data-claim-status]:empty {
+  display: none;
+}

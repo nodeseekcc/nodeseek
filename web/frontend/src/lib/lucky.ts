@@ -1,4 +1,4 @@
-// The lucky draw, compatible with the classic /lucky page: the same link
+// The lucky draw, compatible with the original site's /lucky page: the same link
 // gives the same winners. Randomness is the drand mainnet beacon for the
 // reveal time; it seeds cyrb128 + sfc32 (bryc, public domain), whose values
 // order the floors.
@@ -83,7 +83,7 @@ export function permutation(seed: string, n: number): number[] {
   return vals.sort((x, y) => x.v - y.v).map((x) => x.i)
 }
 
-/** Picks winners exactly like the classic page did. */
+/** Picks winners exactly like the original page did. */
 export function pick(floors: Floor[], seed: string, d: Draw): Entry[] {
   const data: Entry[] = floors.map((f) => ({ ...f, dup: false, available: false }))
   const seen = new Set<number>()

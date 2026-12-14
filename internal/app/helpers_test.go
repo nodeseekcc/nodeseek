@@ -1,6 +1,7 @@
 package app
 
 import (
+	"net/url"
 	"strings"
 	"testing"
 	"time"
@@ -98,9 +99,24 @@ func TestTemplatesParse(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{"list", "post", "blank", "new_discussion", "friends", "providers", "lucky"} {
+	for _, name := range []string{"notice", "list", "post", "space", "new_discussion", "signIn", "emailSignIn", "register",
+		"notification", "setting", "board", "progress", "credit", "stardust-list", "stardust-payment", "fans", "invite",
+		"ruling", "lucky", "friends", "providers", "findUser", "jump"} {
 		if tpl[name] == nil {
 			t.Errorf("missing template %s", name)
 		}
+	}
+}
+
+func TestJumpHelpers(t *testing.T) {
+	for host, want := range map[string]string{"www.github.com": "github.com", "a.b.t.me": "t.me", "localhost": "localhost", "GitHub.COM.": "github.com"} {
+		if got := registrable(host); got != want {
+			t.Errorf("registrable(%q)=%q want %q", host, got, want)
+		}
+	}
+	u, _ := url.Parse("https://www.dmit.io/cart?aff=123&pid=9")
+	stripAffiliate(u)
+	if u.String() != "https://www.dmit.io/cart?pid=9" {
+		t.Errorf("stripAffiliate: %s", u)
 	}
 }

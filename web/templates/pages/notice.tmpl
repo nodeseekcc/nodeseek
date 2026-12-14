@@ -1,0 +1,5 @@
+{{define "main"}}{{with .Data}}<section class="card notice-card">
+<h1>{{.Heading}}</h1>
+<p class="hint">{{.Message}}</p>
+<div class="notice-actions">{{if .SignIn}}<a class="btn btn-primary" href="/signIn.html?redirect={{$.View.Path}}">登录</a>{{end}}<a class="btn{{if not .SignIn}} btn-primary{{end}}" href="/">返回首页</a><a class="btn" href="/search">搜索主题</a></div>
+</section>{{end}}{{end}}

@@ -2,11 +2,11 @@
 {{define "main"}}<section class="card auth-card">
 <h1>登录 {{.Site.Name}}</h1>
 <nav class="tabs" aria-label="登录方式"><a href="/signIn.html" aria-current="page">密码登录</a><a href="/emailSignIn.html">邮箱验证码</a></nav>
-<form class="form" data-auth="signin" data-sitekey="{{.Next.Turnstile}}" novalidate>
+<form class="form" data-auth="signin" data-sitekey="{{.View.Turnstile}}" novalidate>
 <div data-step="password">
 <label class="field"><span>用户名或邮箱</span><input name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required autofocus></label>
 <label class="field"><span>密码</span><input name="password" type="password" autocomplete="current-password" required></label>
-{{if .Next.Turnstile}}<div class="turnstile" aria-label="人机验证"></div>{{end}}
+{{if .View.Turnstile}}<div class="turnstile" aria-label="人机验证"></div>{{end}}
 </div>
 <div data-step="otp" hidden>
 <p class="hint">该账号已开启两步验证，请输入身份验证器中的 6 位数字。</p>

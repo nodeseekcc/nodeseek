@@ -1,2 +1,5 @@
-{{define "frameExtra"}}<div class="nsk-container nsk-friends" style="margin:1rem auto;border-radius:10px;overflow:hidden;background:linear-gradient(19deg, #fff8bf3b, #ffc010a8);"><h2 style="margin: 20px 15px; color: #4e3618; font-size: 1.5rem; text-align: center;">{{.Site.Name}}友站列表</h2> <div class="friends-container" style="display: flex;margin-bottom: 15px;flex-wrap: wrap;">{{range .Data}}<div style="text-align: center; width:130px;border-radius: 10px;"><a href="{{.URL}}" target="_blank" rel="noopener external" title="{{.Name}}"><img src="{{.Icon}}" alt="头像" style="width: 70px;height: 70px;box-shadow: 0 0 9px rgba(0,0,0,0.15);border-radius: 10px"> <p>{{.Name}}</p></a></div>{{end}}</div> <p style="text-align: right ;margin: 1rem 2rem;">
-        如需交换友链，请联系<a href="{{.Site.TelegramContact}}" rel="external" target="_blank">telegram: {{.Site.TelegramHandle}}</a></p></div> <!---->{{end}}
+{{define "main"}}<section class="card">
+<div class="card-head"><h1>友情链接</h1></div>
+{{with .Site.TelegramHandle}}<p class="card-body hint">如需交换友链，请联系 Telegram：{{.}}</p>{{end}}
+<ul class="link-grid">{{range .Data}}<li><a href="{{.URL}}" target="_blank" rel="noopener">{{if .Icon}}<img src="{{.Icon}}" alt="" width="32" height="32" loading="lazy">{{end}}<span>{{.Name}}</span></a></li>{{else}}<li class="empty">暂无友情链接</li>{{end}}</ul>
+</section>{{end}}

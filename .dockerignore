@@ -3,3 +3,14 @@
 /bin
 web/frontend/node_modules
 web/public/static/next
+# leftovers of the previous frontend; only stickers, brand images, the admin
+# console and admin-panel.js are served from web/public
+web/public/assets
+web/public/jump.html
+web/public/sw.js
+web/public/static/css
+web/public/static/font
+web/public/static/image/*.*
+web/public/static/image/loading
+web/public/static/js
+!web/public/static/js/admin-panel.js

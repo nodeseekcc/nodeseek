@@ -1,5 +1,27 @@
-{{define "bodyLeft"}}{{with .Data}}<!----> <div class="nsk-post-wrapper"><!----> <div class="nsk-post"><div class="post-title"><h1><a href="/post-{{.Post.ID}}-1" class="post-title-link">{{.Post.Title}}</a> {{template "rankBadge" .Post.Rank}} {{if .Post.Locked}}<span class="nsk-badge read-only">
-                        只读
-                    </span>{{else}}<!---->{{end}}</h1>{{if .Post.NSPostID}}<small>同步自 <a href="https://www.nodeseek.com/post-{{.Post.NSPostID}}-1" rel="noopener noreferrer" target="_blank">NodeSeek 原帖 ↗</a></small>{{end}}</div> {{with .Main}}{{template "contentItem" .}}{{else}}<!---->{{end}}</div> <div class="comment-container">{{if .PagerTop}}<div style="padding: 2px 0;display: flex;justify-content: flex-end;">{{template "pager" .PagerTop}}</div>{{else}}<!---->{{end}} <ul class="comments">{{range .Comments}}{{template "contentItem" .}}{{end}}</ul> <div style="padding: 2px 0;display: flex;justify-content: flex-end;">{{template "pager" .PagerBottom}}</div></div> {{end}}{{if .User}}<!----> <div id="editor"></div>{{else}}<div class="login-notes" style="padding: 5px;"><a href="/signIn.html" class="Popup" style="color:#2ea44f">登录</a> 或者 <a href="/register.html" style="color:#2ea44f">注册</a>
-        后评论.
-    </div> <!---->{{end}}</div> <!----> <!----> <!---->{{end}}
+{{define "main"}}{{$d := .Data}}{{$pd := .View.PostData}}{{$root := .}}
+<nav class="breadcrumb" aria-label="当前位置"><ol><li><a href="/">首页</a></li>{{with $pd.CategoryWord}}<li><a href="{{$pd.CategoryLink}}">{{.}}</a></li>{{end}}<li aria-current="page" class="visually-hidden">{{$pd.Title}}</li></ol></nav>
+<article class="card" style="margin-top:10px">
+<header class="thread-head">
+<div>{{if $d.Post.Pinned}}<span class="badge badge-brand">置顶</span> {{end}}{{if $d.Post.Award}}<span class="badge badge-award">精华</span> {{end}}{{if $d.Post.Locked}}<span class="badge">已锁定</span> {{end}}{{if eq $d.Post.Rank 255}}<span class="badge badge-warn">私有</span>{{else if gt $d.Post.Rank 0}}<span class="badge badge-warn">Lv{{$d.Post.Rank}} 可见</span>{{end}}</div>
+<div class="thread-title"><h1>{{$pd.Title}}</h1>{{if .User}}<button class="btn btn-sm collect{{if $pd.Collected}} on{{end}}" type="button" data-act="collect" aria-pressed="{{$pd.Collected}}" title="收藏"><svg class="icon icon-sm"><use href="#i-bookmark"/></svg><span>{{if $pd.Collected}}已收藏{{else}}收藏{{end}}</span></button>{{end}}</div>
+<div class="topic-meta"><a href="/space/{{$pd.OP.UID}}">{{$pd.OP.Name}}</a><span class="sep"></span><time datetime="{{.View.PostCreated}}" data-rel>{{rel .View.PostCreated}}</time><span class="sep"></span><span>{{num $pd.Views}} 浏览</span><span class="sep"></span><span>{{add $d.Post.CommentCount -1}} 回复</span>{{if $pd.CollectionCount}}<span class="sep"></span><span>{{$pd.CollectionCount}} 收藏</span>{{end}}</div>
+</header>
+{{with $d.Main}}{{template "floor" (dict "F" . "R" (index $root.View.Reactions .ID))}}{{end}}
+</article>
+{{template "pager" $d.PagerTop}}
+{{if $d.Comments}}<section class="card" aria-label="回复" style="margin-top:16px">
+<div class="card-head"><h2>回复</h2><span class="badge">第 {{$pd.PostPage}} / {{$pd.PostPageCount}} 页</span></div>
+{{range $d.Comments}}{{template "floor" (dict "F" . "R" (index $root.View.Reactions .ID))}}
+{{end}}</section>{{end}}
+{{template "pager" $d.PagerBottom}}
+{{if not .User}}<section class="card reply-cta" style="margin-top:16px"><span>登录后参与讨论</span><a class="btn btn-primary" href="/signIn.html">登录</a></section>
+{{else if and $d.Post.Locked (not .User.Admin)}}<section class="card reply-cta" style="margin-top:16px"><span>该主题已锁定，无法回复</span></section>
+{{else}}<section class="card reply-box" id="reply" aria-label="发表回复" style="margin-top:16px">
+<form class="card-body form" data-compose="comment" novalidate>
+<div class="reply-as"><img class="avatar" src="/avatar/{{.User.ID}}.png" alt="" width="28" height="28"><span>以 <b>{{.User.Name}}</b> 的身份回复</span></div>
+<div data-editor data-draft="reply-{{$pd.PostID}}" data-placeholder="写下你的回复…（Ctrl+Enter 发送）"></div>
+<p class="form-error" role="alert" hidden></p>
+<div class="form-actions"><button class="btn btn-primary" type="submit">回复</button></div>
+</form></section>
+{{end}}<script type="application/json" id="thread-data">{{.View.Thread}}</script>
+{{end}}

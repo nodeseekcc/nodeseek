@@ -213,11 +213,7 @@ func (a *App) pagePost(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	id, err1 := strconv.ParseInt(chi.URLParam(r, "id"), 10, 64)
 	page, err2 := strconv.Atoi(chi.URLParam(r, "page"))
-	notFound := func() {
-		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-		w.WriteHeader(404)
-		w.Write([]byte("Not Found"))
-	}
+	notFound := func() { a.notFound(w, r) }
 	if err1 != nil || err2 != nil || page < 1 {
 		notFound()
 		return
@@ -234,12 +230,10 @@ func (a *App) pagePost(w http.ResponseWriter, r *http.Request) {
 	}
 	cat := a.category(post.Category)
 	if !canRead(me, post.Rank, post.MemberID, cat) {
-		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-		w.WriteHeader(403)
 		if me == nil {
-			w.Write([]byte("请登录后查看"))
+			a.notice(w, r, http.StatusForbidden, noticeView{Heading: "请登录后查看", Message: "这个主题只对登录用户开放。", SignIn: true})
 		} else {
-			w.Write([]byte("你的等级不足以查看该帖子"))
+			a.notice(w, r, http.StatusForbidden, noticeView{Heading: "无法查看", Message: "你的等级不足以查看这个主题。"})
 		}
 		return
 	}
@@ -428,7 +422,6 @@ func (a *App) pagePost(w http.ResponseWriter, r *http.Request) {
 		data.PagerBottom = buildPager("post-bottom-pager", page, pageCount, p.Mobile, urlFor)
 	}
 	p.threeCol(a, r)
-	p.L.EditorModules, p.L.Stardust, p.L.Vote = true, true, true
 	if description != "" {
 		p.Description = description
 	}

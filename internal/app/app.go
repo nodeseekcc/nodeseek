@@ -3,14 +3,10 @@ package app
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
 	"html/template"
 	"io/fs"
 	"log"
 	"net/http"
-	"os"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -35,8 +31,7 @@ type App struct {
 
 	embeddedTemplates fs.FS
 	tpl               map[string]*template.Template
-	tplNext           map[string]*template.Template // nil when the next UI is not built
-	nextAssets        *nextAssets
+	frontendAssets    *frontendAssets
 	site              *SiteInfo
 
 	catMu   sync.RWMutex
@@ -47,8 +42,6 @@ type App struct {
 	setMu    sync.RWMutex
 	settings map[string]settingVal
 	setTime  time.Time
-
-	patchedAssets map[string][]byte // /assets/<name> served from memory, see prepareTurnstileAsset
 
 	risk      riskCache     // sensitive words and IP bans
 	indexKick chan struct{} // wakes the full-text indexer
@@ -68,12 +61,9 @@ func New(cfg *config.Config, db *pgxpool.Pool, rdb *redis.Client, md *markdown.R
 	}
 	a.warp = warp
 	a.ns = &http.Client{Transport: warp.transport, Timeout: 25 * time.Second, CheckRedirect: noRedirect}
-	tpl, err := loadTemplates(a.templateFS())
-	if err != nil {
+	if err := a.initTemplates(); err != nil {
 		return nil, err
 	}
-	a.tpl = tpl
-	a.initNext()
 	a.site = &SiteInfo{
 		Name: cfg.SiteName, Host: cfg.SiteHost, Twitter: cfg.Twitter,
 		HeadExtra: template.HTML(cfg.HeadExtra), BodyExtra: template.HTML(cfg.BodyExtra),
@@ -85,74 +75,7 @@ func New(cfg *config.Config, db *pgxpool.Pool, rdb *redis.Client, md *markdown.R
 	if cfg.FriendSiteURL != "" && cfg.FriendSiteName != "" {
 		a.site.FriendSite = &FriendSite{URL: cfg.FriendSiteURL, Name: cfg.FriendSiteName, Short: cfg.FriendSiteShort}
 	}
-	a.prepareTurnstileAsset()
 	return a, nil
-}
-
-// turnstileChain lists the bundles between the page and the Turnstile widget,
-// dependencies first: postLogin holds the widget, the index-* chunks import
-// it (and index-Bz3 is imported by three others), loader imports them all and
-// is referenced by layout.tmpl.
-var turnstileChain = []string{
-	"postLogin-DGapbrdl.js",
-	"index-Bz3_0Bch.js", "index-Ch-FrRLP.js",
-	"index-WNVpTr5o.js", "index-BKp36xgc.js", "index-BVOe8wF1.js",
-	"loader-S853PTlX.js",
-}
-
-// prepareTurnstileAsset rewrites the Turnstile widget inside the postLogin
-// bundle, which every captcha form (sign-in, register, email code) imports.
-// The original bundles hard-code nodeseek.com's sitekeys, which Cloudflare
-// rejects on any other hostname. With TURNSTILE_SITEKEY set the widget uses
-// that key; without it the widget skips Cloudflare entirely and reports a
-// placeholder token at once, which verifyTurnstile accepts when no secret is
-// configured.
-//
-// The patched widget and every bundle on its import chain are then served
-// under content-hashed names (loader-S853PTlX.<hash>.js, ...), so a change
-// reaches visitors at once instead of waiting for Cloudflare's and the
-// browsers' caches of the original names to expire. The original names keep
-// working and serve the patched content too.
-func (a *App) prepareTurnstileAsset() {
-	a.site.LoaderJS = "/assets/" + turnstileChain[len(turnstileChain)-1]
-	dir := filepath.Join(a.cfg.PublicDir, "assets")
-	b, err := os.ReadFile(filepath.Join(dir, turnstileChain[0]))
-	if err != nil {
-		return
-	}
-	s := string(b)
-	var from, to string
-	if a.cfg.TurnstileSiteKey != "" {
-		key, _ := json.Marshal(a.cfg.TurnstileSiteKey)
-		from, to = `sitekey:e.siteKey`, `sitekey:`+string(key)
-	} else {
-		from = `w(async()=>{try{await p(),f()}catch(t){n("error",t)}})`
-		to = `w(()=>{n("success","disabled"),n("update:modelValue","disabled")})`
-	}
-	if strings.Count(s, from) != 1 {
-		log.Printf("turnstile: postLogin bundle changed, captcha widget left as is")
-		return
-	}
-	out := map[string][]byte{}
-	renames := []string{}
-	for i, name := range turnstileChain {
-		if i > 0 {
-			b, err := os.ReadFile(filepath.Join(dir, name))
-			if err != nil {
-				log.Printf("turnstile: %v", err)
-				return
-			}
-			s = strings.NewReplacer(renames...).Replace(string(b))
-		} else {
-			s = strings.Replace(s, from, to, 1)
-		}
-		sum := sha256.Sum256([]byte(s))
-		hashed := strings.TrimSuffix(name, ".js") + "." + hex.EncodeToString(sum[:4]) + ".js"
-		out[name], out[hashed] = []byte(s), []byte(s)
-		renames = append(renames, name, hashed)
-	}
-	a.patchedAssets = out
-	a.site.LoaderJS = "/assets/" + renames[len(renames)-1]
 }
 
 func (a *App) Handler() http.Handler {
@@ -161,7 +84,6 @@ func (a *App) Handler() http.Handler {
 	r.Use(a.recoverer)
 	r.Use(a.ipBanMiddleware)
 	r.Use(a.sessionMiddleware)
-	r.Use(a.uiToggle)
 
 	// static files
 	pub := http.Dir(a.cfg.PublicDir)
@@ -173,30 +95,8 @@ func (a *App) Handler() http.Handler {
 		})
 	}
 	r.Handle("/static/*", cacheStatic(static))
-	r.Get("/assets/{name}", func(w http.ResponseWriter, r *http.Request) {
-		name := chi.URLParam(r, "name")
-		if body, ok := a.patchedAssets[name]; ok {
-			w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
-			if strings.Count(name, ".") > 1 { // content-hashed name
-				w.Header().Set("Cache-Control", "public, max-age=2592000, immutable")
-			} else {
-				w.Header().Set("Cache-Control", "no-cache")
-			}
-			w.Write(body)
-			return
-		}
-		cacheStatic(static).ServeHTTP(w, r)
-	})
-	r.Handle("/assets/*", cacheStatic(static))
-	r.Get("/sw.js", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
-		w.Header().Set("Cache-Control", "no-cache")
-		http.ServeFile(w, r, filepath.Join(a.cfg.PublicDir, "sw.js"))
-	})
-	r.Get("/jump", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		http.ServeFile(w, r, filepath.Join(a.cfg.PublicDir, "jump.html"))
-	})
+	r.Get("/sw.js", a.serviceWorker)
+	r.Get("/jump", a.pageJump)
 	r.Get("/favicon.ico", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "public, max-age=2592000")
 		http.ServeFile(w, r, filepath.Join(a.cfg.PublicDir, "static", "image", "brand", "icon-32.png"))
@@ -221,24 +121,24 @@ func (a *App) Handler() http.Handler {
 	r.Get("/new-discussion", a.pageNewDiscussion)
 	r.Get("/space/{uid}", a.pageSpace)
 	a.legacyRoutes(r)
-	r.Get("/notification", a.pageMounted("notification", "NodeSeek-通知中心", "notification-mount", "notification.12b48cfc3f5f38b8fc9d.js", 2, true, false))
-	r.Get("/ruling", a.pageMounted("ruling", "NodeSeek-管理记录", "ruling-mount", "ruling.79933788162a40da9798.js", 3, true, false))
-	r.Get("/board", a.pageMounted("board", "NodeSeek", "board-mount", "board.1835d95b7fab7c7d4d3c.js", 6, false, false))
-	r.Get("/fans", a.pageMounted("fans", "NodeSeek", "fans-mount", "fans.066db023d529d50dae86.js", 5, true, false))
+	r.Get("/notification", a.pageSimple("notification", "通知中心", false))
+	r.Get("/ruling", a.pageSimple("ruling", "管理记录", false))
+	r.Get("/board", a.pageSimple("board", "每日签到", false))
+	r.Get("/fans", a.pageSimple("fans", "关注与粉丝", false))
 	r.Get("/member", a.pageMember)
-	r.Get("/progress", a.pageLeftMounted("progress", "NodeSeek-进度", "progress-mount", "progress.4acf94bb89b94a43b2eb.js", 4))
-	r.Get("/credit", a.pageLeftMounted("credit", "NodeSeek-账簿", "credit-mount", "credit.55c6356fb42265f63a63.js", 2))
-	r.Get("/stardust/list", a.pageLeftMounted("stardust-list", "NodeSeek-星辰账簿", "stardust-list-mount", "stardustList.3b664b2c66ef0c637662.js", 3))
+	r.Get("/progress", a.pageSimple("progress", "今日进度", true))
+	r.Get("/credit", a.pageSimple("credit", "鸡腿账簿", true))
+	r.Get("/stardust/list", a.pageSimple("stardust-list", "星辰账簿", true))
 	r.Get("/stardust/payment", a.pageStardustPayment)
 	r.Get("/stardust-payment", a.pageStardustPayment)
-	r.Get("/signIn.html", a.pageAuthLeft("signIn", "NodeSeek-登录"))
-	r.Get("/emailSignIn.html", a.pageAuthLeft("emailSignIn", "NodeSeek"))
+	r.Get("/signIn.html", a.pageSimple("signIn", "登录", true))
+	r.Get("/emailSignIn.html", a.pageSimple("emailSignIn", "邮箱登录", true))
 	r.Get("/smsSignIn.html", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/emailSignIn.html", http.StatusFound)
 	})
-	r.Get("/invite", a.pageAuthLeft("invite", "NodeSeek-邀请好友"))
-	r.Get("/register.html", a.pageFrame("register", "NodeSeek-注册", false))
-	r.Get("/setting", a.pageFrame("setting", "NodeSeek-设置中心", true))
+	r.Get("/invite", a.pageSimple("invite", "邀请好友", true))
+	r.Get("/register.html", a.pageSimple("register", "注册", false))
+	r.Get("/setting", a.pageSimple("setting", "设置中心", false))
 	r.Get("/friends", a.pageFriends)
 	r.Get("/providers", a.pageProviders)
 	r.Get("/lucky", a.pageLucky)
@@ -257,14 +157,14 @@ func (a *App) Handler() http.Handler {
 			writeJSONStatus(w, 404, fail("Not Found"))
 			return
 		}
-		expressNotFound(w, r)
+		a.notFound(w, r)
 	})
 	r.MethodNotAllowed(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasPrefix(r.URL.Path, "/api/") {
 			writeJSONStatus(w, 404, fail("Not Found"))
 			return
 		}
-		expressNotFound(w, r)
+		a.notFound(w, r)
 	})
 	return r
 }
@@ -310,10 +210,10 @@ func (a *App) apiRoutes(r chi.Router) {
 	r.Get("/fans/{type}", a.auth(a.apiFansList))
 
 	// content
-	r.Post("/next/preview", a.auth(a.apiNextPreview))
-	r.Get("/next/stickers", a.apiNextStickers)
-	r.Post("/next/otp/begin", a.auth(a.apiNextOtpBegin))
-	r.Post("/next/otp/confirm", a.auth(a.apiNextOtpConfirm))
+	r.Post("/next/preview", a.auth(a.apiPreview))
+	r.Get("/next/stickers", a.apiStickers)
+	r.Post("/next/otp/begin", a.auth(a.apiOtpBegin))
+	r.Post("/next/otp/confirm", a.auth(a.apiOtpConfirm))
 	r.Post("/content/new-discussion", a.auth(a.apiNewDiscussion))
 	r.Post("/content/new-comment", a.auth(a.apiNewComment))
 	r.Post("/content/edit-discussion", a.auth(a.apiEditDiscussion))
@@ -404,12 +304,21 @@ func (a *App) recoverer(next http.Handler) http.Handler {
 	})
 }
 
-// expressNotFound mimics the Express default 404 page.
-func expressNotFound(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	w.Header().Set("X-Content-Type-Options", "nosniff")
-	w.WriteHeader(404)
-	w.Write([]byte("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<title>Error</title>\n</head>\n<body>\n<pre>Cannot GET " + template.HTMLEscapeString(r.URL.Path) + "</pre>\n</body>\n</html>\n"))
+type noticeView struct {
+	Heading, Message string
+	SignIn           bool
+}
+
+// notice renders a short message page (404, 403, ...).
+func (a *App) notice(w http.ResponseWriter, r *http.Request, status int, n noticeView) {
+	p := a.newPage(r, "notice", n.Heading)
+	p.NoIndex = true
+	p.Data = &n
+	a.render(w, r, "notice", p, status)
+}
+
+func (a *App) notFound(w http.ResponseWriter, r *http.Request) {
+	a.notice(w, r, http.StatusNotFound, noticeView{Heading: "页面不存在", Message: "你访问的页面不存在，或者已经被删除。"})
 }
 
 // StartJobs launches background maintenance (view-count flush).

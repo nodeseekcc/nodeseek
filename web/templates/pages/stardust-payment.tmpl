@@ -1,0 +1,8 @@
+{{define "shellClass"}} shell-single{{end}}{{define "sidebar"}}{{/* none */}}{{""}}{{end}}
+{{define "main"}}<section class="card notice-card pay-card" data-page="payment">
+<h1>星辰付款</h1>
+{{if .User}}<div class="pay-body" data-pay-body><p class="hint">正在读取付款信息…</p></div>
+<p class="hint">当前账户：{{.User.Name}} · 星辰余额 {{.User.Stardust}}</p>
+{{else}}<p class="hint">付款前请先登录。</p>
+<div class="notice-actions"><a class="btn btn-primary" href="/signIn.html?redirect={{.View.Path}}">登录</a></div>{{end}}
+</section>{{end}}

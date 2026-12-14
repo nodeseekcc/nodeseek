@@ -178,3 +178,31 @@ func (a *App) blockedSet(ctx context.Context, me *Member) map[int64]bool {
 	}
 	return out
 }
+
+// Promotion is an image link the admins place in the sidebar.
+type Promotion struct {
+	Target, Img, Title string
+}
+
+func (a *App) promotions(ctx context.Context) []Promotion {
+	var out []Promotion
+	if b, err := a.rdb.Get(ctx, "cache:promotions").Bytes(); err == nil && json.Unmarshal(b, &out) == nil {
+		return out
+	}
+	out = []Promotion{}
+	rows, err := a.db.Query(ctx, `SELECT target, img, title FROM promotions WHERE enabled ORDER BY sort, id`)
+	if err != nil {
+		return nil
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var p Promotion
+		if rows.Scan(&p.Target, &p.Img, &p.Title) == nil {
+			out = append(out, p)
+		}
+	}
+	if b, err := json.Marshal(out); err == nil {
+		a.rdb.Set(ctx, "cache:promotions", b, time.Minute)
+	}
+	return out
+}

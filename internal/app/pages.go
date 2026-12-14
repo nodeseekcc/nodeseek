@@ -3,9 +3,9 @@ package app
 import (
 	"encoding/xml"
 	"fmt"
-	"html/template"
 	"log"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -20,106 +20,46 @@ func (a *App) serverError(w http.ResponseWriter, err error) {
 
 func (a *App) pageNewDiscussion(w http.ResponseWriter, r *http.Request) {
 	if currentUser(r) == nil {
-		writeJSONStatus(w, 500, obj{"message": "USER NOT FOUND", "status": 404, "success": false})
+		http.Redirect(w, r, "/signIn.html?redirect="+url.QueryEscape(r.URL.RequestURI()), http.StatusFound)
 		return
 	}
-	p := a.newPage(r, "new-discussion", a.cfg.SiteName)
-	p.L.Body = true
-	p.L.EditorModules, p.L.Stardust, p.L.Vote = true, true, true
-	a.renderPage(w, r, "new_discussion", p)
+	a.renderPage(w, r, "new_discussion", a.newPage(r, "new-discussion", a.cfg.SiteName))
 }
 
-// pageMounted: single-column pages whose content is a Vue app mounted at
-// one of the frame slots.
-func (a *App) pageMounted(pageType, title, mountID, script string, slot int, noindex, _ bool) http.HandlerFunc {
+// pageSimple renders a page whose data is loaded by loadPageData.
+func (a *App) pageSimple(pageType, title string, threeCol bool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		p := a.newPage(r, pageType, title)
-		p.MountID, p.MountSlot, p.NoIndex = mountID, slot, noindex
-		switch pageType {
-		case "notification":
-			p.Description = "NodeSeek的通知中心，展示私信，@消息，和回复主题"
+		if threeCol {
+			p.threeCol(a, r)
 		}
-		p.script(script)
-		a.renderPage(w, r, a.renderName(r, pageType, "blank"), p)
+		a.renderPage(w, r, pageType, p)
 	}
 }
 
 func (a *App) pageSpace(w http.ResponseWriter, r *http.Request) {
 	uid, err := strconv.ParseInt(chi.URLParam(r, "uid"), 10, 64)
 	if err != nil {
-		expressNotFound(w, r)
+		a.notFound(w, r)
 		return
 	}
-	if a.nextUI(r) {
-		a.pageSpaceNext(w, r, uid)
-		return
-	}
-	p := a.newPage(r, "space", a.cfg.SiteName+"-用户空间")
-	p.MountID, p.MountSlot = "user-space-mount", 1
-	if profile, err := a.nsAvailableProfile(r.Context(), uid); err == nil {
-		p.Data = profile
-		p.script("ns-claim.js")
-	}
-	p.script("userSpace.b68a7b83544394bd4593.js")
-	a.renderPage(w, r, "space", p)
+	a.pageSpaceView(w, r, uid)
 }
 
-// pageMember: /member?t=name redirects to the profile; /member?q= searches.
+// pageMember: /member?t=name redirects to the profile; /member shows a search.
 func (a *App) pageMember(w http.ResponseWriter, r *http.Request) {
 	if t := r.URL.Query().Get("t"); t != "" || r.URL.Query().Has("t") {
 		m, err := a.memberByName(r.Context(), t)
-		if err != nil || m == nil {
-			w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-			w.WriteHeader(404)
-			w.Write([]byte("Not Found"))
+		if err == nil && m != nil {
+			http.Redirect(w, r, "/space/"+itoa(m.ID), http.StatusFound)
 			return
 		}
-		loc := "/space/" + itoa(m.ID)
-		w.Header().Set("Location", loc)
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.WriteHeader(http.StatusFound)
-		w.Write([]byte("<p>Found. Redirecting to " + loc + "</p>"))
+		p := a.newPage(r, "findUser", "查找用户")
+		p.Data = "没有找到用户「" + t + "」"
+		a.render(w, r, "findUser", p, http.StatusNotFound)
 		return
 	}
-	p := a.newPage(r, "findUser", a.cfg.SiteName)
-	p.MountID, p.MountSlot, p.NoIndex = "findUser-mount", 4, true
-	p.script("findUser.d68fdf0338bda5865009.js")
-	a.renderPage(w, r, a.renderName(r, "findUser", "blank"), p)
-}
-
-// pageLeftMounted: three-column pages with a Vue app inside #nsk-body-left.
-func (a *App) pageLeftMounted(pageType, title, mountID, script string, slot int) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		p := a.newPage(r, pageType, title)
-		p.threeCol(a, r)
-		p.L.EditorModules = true
-		p.MountID, p.LeftMountSlot = mountID, slot
-		p.script(script)
-		a.renderPage(w, r, a.renderName(r, pageType, "blank"), p)
-	}
-}
-
-// pageAuthLeft: signIn / emailSignIn / invite (Vite loader mounts into
-// #nsk-body-left-block).
-func (a *App) pageAuthLeft(pageType, title string) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		p := a.newPage(r, pageType, title)
-		p.threeCol(a, r)
-		p.L.EditorModules = true
-		a.renderPage(w, r, a.renderName(r, pageType, "blank"), p)
-	}
-}
-
-// pageFrame: register / setting (mounted into #nsk-frame-block).
-func (a *App) pageFrame(pageType, title string, noindex bool) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		p := a.newPage(r, pageType, title)
-		p.NoIndex = noindex
-		if pageType == "setting" {
-			p.Description = "设置中心"
-		}
-		a.renderPage(w, r, a.renderName(r, pageType, "blank"), p)
-	}
+	a.renderPage(w, r, "findUser", a.newPage(r, "findUser", "查找用户"))
 }
 
 type friendView struct{ URL, Name, Icon string }
@@ -168,17 +108,14 @@ func (a *App) pageProviders(w http.ResponseWriter, r *http.Request) {
 func (a *App) pageLucky(w http.ResponseWriter, r *http.Request) {
 	p := a.newPage(r, "lucky", a.cfg.SiteName+"-抽奖程序")
 	p.Description = a.cfg.SiteName + "抽奖程序"
-	if a.nextUI(r) && a.tplNext["lucky"] != nil {
-		a.renderNext(w, r, "lucky", p)
-		return
-	}
-	a.render(w, r, "lucky", "lucky", p, 0)
+	a.renderPage(w, r, "lucky", p)
 }
 
+// pageStardustPayment is the pop-up another site opens to ask for stardust.
 func (a *App) pageStardustPayment(w http.ResponseWriter, r *http.Request) {
-	p := a.newPage(r, "", a.cfg.SiteName+"-星辰付款")
-	p.cfg = pageConfig{} // no temp-script on this page
-	a.render(w, r, "blank", "stardustPayment", p, 0)
+	p := a.newPage(r, "stardust-payment", a.cfg.SiteName+" - 星辰付款")
+	p.NoIndex = true
+	a.renderPage(w, r, "stardust-payment", p)
 }
 
 func (a *App) robots(w http.ResponseWriter, r *http.Request) {
@@ -280,5 +217,3 @@ func (a *App) userStyle(w http.ResponseWriter, r *http.Request) {
 	// a stylesheet cannot break out of its file, but keep "</style" harmless anyway
 	w.Write([]byte(strings.ReplaceAll(css, "</", "<\\/")))
 }
-
-var _ = template.HTML("")

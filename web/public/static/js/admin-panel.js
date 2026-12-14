@@ -1,9 +1,9 @@
 /*
  * Admin moderation panel.
  *
- * The legacy bundles call window.adminPanel.manage({commentId, floorIndex,
- * postId, poster:{name, uid}, ...}) from the comment menu, the user space and
- * the ruling log. This file provides that object. It talks to
+ * The thread menu and the profile page call
+ * window.adminPanel.manage({commentId, floorIndex, postId, poster:{name, uid}}).
+ * This file provides that object. It talks to
  *   GET  /api/admin/target?commentId=&uid=
  *   POST /api/admin/manage   (body = ruling "request" JSON)
  */

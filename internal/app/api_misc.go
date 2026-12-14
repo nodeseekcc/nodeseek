@@ -134,13 +134,18 @@ func (a *App) apiPrefSet(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, ok(nil))
 }
 
+// canCustomStyle: custom CSS is for Lv2 and up, developers and admins.
+func canCustomStyle(m *Member) bool {
+	return m != nil && (m.Rank() >= 2 || m.HasRole("dev") || m.Admin())
+}
+
 func (a *App) apiStyleGet(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, obj{"success": true, "data": currentUser(r).CustomStyle})
 }
 
 func (a *App) apiStyleSet(w http.ResponseWriter, r *http.Request) {
 	me := currentUser(r)
-	if me.Rank() < 2 && !me.HasRole("dev") && !me.Admin() {
+	if !canCustomStyle(me) {
 		writeJSON(w, fail("等级达到Lv2后才可以使用自定义样式"))
 		return
 	}

@@ -201,11 +201,6 @@ func isMobile(r *http.Request) bool {
 	return false
 }
 
-func isDark(r *http.Request) bool {
-	c, err := r.Cookie("colorscheme")
-	return err == nil && c.Value == "dark"
-}
-
 func clientIP(r *http.Request) string {
 	ip := r.RemoteAddr
 	if i := strings.LastIndex(ip, ":"); i > 0 && !strings.Contains(ip[i:], "]") {

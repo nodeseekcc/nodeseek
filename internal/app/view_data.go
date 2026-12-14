@@ -1,6 +1,7 @@
 package app
 
 import (
+	"encoding/json"
 	"html/template"
 	"net/http"
 	"net/url"
@@ -12,8 +13,8 @@ import (
 	"github.com/pquerna/otp/totp"
 )
 
-// Phase 3 of the next UI: notification centre, private messages and the
-// settings page. Both pages are rendered on the server; settings.ts and
+// Page data loaded at render time: notification centre, private messages,
+// settings and the account pages. Both pages are rendered on the server; settings.ts and
 // inbox.ts only send the writes.
 
 type notifyItem struct {
@@ -73,6 +74,10 @@ type settingsView struct {
 	Home      []homeCat
 	Blocked   []blockedUser
 	TGEnabled bool
+	TGName    string // @username or first name of the bound Telegram account
+	Style     string // custom CSS
+	CanStyle  bool
+	Festive   *bool // nil when the site has no festive style
 }
 
 var blockTagRe = regexp.MustCompile(`(?i)</?(p|br|li|ul|ol|div|h[1-6]|blockquote|pre|tr|table)\b[^>]*>`)
@@ -86,9 +91,9 @@ func snippetText(html string) string {
 	return strings.Join(strings.Fields(s), " ")
 }
 
-// loadNextData fills page-specific data that only the next templates use.
+// loadPageData fills page-specific data that only the next templates use.
 // It returns false when it already answered the request (a redirect).
-func (a *App) loadNextData(w http.ResponseWriter, r *http.Request, name string, nv *nextView) bool {
+func (a *App) loadPageData(w http.ResponseWriter, r *http.Request, name string, nv *pageView) bool {
 	switch name {
 	case "progress", "credit", "fans", "invite", "stardust-list", "ruling":
 		if currentUser(r) == nil && !(name == "stardust-list" && r.URL.Query().Has("member_id")) {
@@ -221,8 +226,30 @@ func (a *App) loadNotify(r *http.Request, me *Member) *notifyView {
 
 func (a *App) loadSettingsView(r *http.Request, me *Member) *settingsView {
 	ctx := r.Context()
-	v := &settingsView{Me: me, TGEnabled: a.cfg.TelegramBotID != "",
-		Bio: derefStr(me.Bio), Signature: derefStr(me.Signature), Readme: derefStr(me.Readme)}
+	v := &settingsView{Me: me, TGEnabled: a.cfg.TelegramBotID != "" && a.cfg.TelegramBotToken != "",
+		Bio: derefStr(me.Bio), Signature: derefStr(me.Signature), Readme: derefStr(me.Readme),
+		Style: me.CustomStyle, CanStyle: canCustomStyle(me)}
+	if me.TelegramID != nil {
+		var d struct {
+			Username  string `json:"username"`
+			FirstName string `json:"first_name"`
+		}
+		var raw []byte
+		if a.db.QueryRow(ctx, `SELECT telegram_detail FROM members WHERE id=$1`, me.ID).Scan(&raw) == nil && json.Unmarshal(raw, &d) == nil {
+			if d.Username != "" {
+				v.TGName = "@" + d.Username
+			} else {
+				v.TGName = d.FirstName
+			}
+		}
+	}
+	if strings.TrimSpace(a.setting(ctx, "festive_css")) != "" {
+		on := true
+		if b, ok := a.prefBool(ctx, me.ID, "enable_festivous_style"); ok {
+			on = b
+		}
+		v.Festive = &on
+	}
 	if me.Email != nil {
 		v.Email = *me.Email
 	}
@@ -262,11 +289,11 @@ func (a *App) loadSettingsView(r *http.Request, me *Member) *settingsView {
 
 // ---- two-factor setup with confirmation ------------------------------------
 //
-// The classic /api/account/otp "create" turns 2FA on before the user has
-// scanned the code. The next UI keeps the new secret pending in Redis until
-// the user proves it works with a code.
+// /api/account/otp "create" turns 2FA on before the user has scanned the
+// code. The settings page uses these two endpoints instead: the new secret
+// stays pending in Redis until the user proves it works with a code.
 
-func (a *App) apiNextOtpBegin(w http.ResponseWriter, r *http.Request) {
+func (a *App) apiOtpBegin(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	me := currentUser(r)
 	var body struct {
@@ -300,7 +327,7 @@ func (a *App) apiNextOtpBegin(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, obj{"success": true, "secret": key.Secret(), "uri": key.URL()})
 }
 
-func (a *App) apiNextOtpConfirm(w http.ResponseWriter, r *http.Request) {
+func (a *App) apiOtpConfirm(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	me := currentUser(r)
 	var body struct {

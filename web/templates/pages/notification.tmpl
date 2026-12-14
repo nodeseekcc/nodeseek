@@ -1,5 +1,5 @@
 {{define "shellClass"}} shell-single{{end}}{{define "sidebar"}}{{/* none */}}{{""}}{{end}}
-{{define "main"}}{{$v := .Next.Notify}}<section class="card inbox{{if eq $v.Tab "message"}} inbox-message{{end}}">
+{{define "main"}}{{$v := .View.Notify}}<section class="card inbox{{if eq $v.Tab "message"}} inbox-message{{end}}">
 <div class="card-head"><h1>通知</h1>{{if ne $v.Tab "message"}}{{if $v.Items}}<button class="btn btn-sm" type="button" data-mark-all="{{$v.Tab}}">全部标为已读</button>{{end}}{{end}}</div>
 <nav class="tabs" aria-label="通知类型">
 <a href="/notification?tab=reply"{{if eq $v.Tab "reply"}} aria-current="page"{{end}}>回复我的{{with $v.Count.Reply}}<span class="count">{{.}}</span>{{end}}</a>

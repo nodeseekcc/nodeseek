@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"crypto/rand"
 	"errors"
 	"fmt"
@@ -162,27 +163,43 @@ func (a *App) apiCollection(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, obj{"success": true, "message": msg, "postCollectionCount": postCount, "userCollectionCount": userCount})
 }
 
+type spaceCollection struct {
+	PostID int64
+	Title  string
+	Rank   int
+}
+
+// memberCollections lists a member's saved topics, newest first.
+func (a *App) memberCollections(ctx context.Context, uid int64, page, limit int) ([]spaceCollection, error) {
+	rows, err := a.db.Query(ctx, `SELECT p.id, p.title, p.rank FROM collections c JOIN posts p ON p.id=c.post_id
+		WHERE c.member_id=$1 AND NOT p.deleted ORDER BY c.created_at DESC LIMIT $2 OFFSET $3`, uid, limit, (page-1)*spacePageSize)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	list := []spaceCollection{}
+	for rows.Next() {
+		var c spaceCollection
+		if rows.Scan(&c.PostID, &c.Title, &c.Rank) == nil {
+			list = append(list, c)
+		}
+	}
+	return list, rows.Err()
+}
+
 func (a *App) apiListCollection(w http.ResponseWriter, r *http.Request) {
-	me := currentUser(r)
 	page := queryInt(r, "page", 1)
 	if page < 1 {
 		page = 1
 	}
-	rows, err := a.db.Query(r.Context(), `SELECT p.id, p.title, p.rank FROM collections c JOIN posts p ON p.id=c.post_id
-		WHERE c.member_id=$1 AND NOT p.deleted ORDER BY c.created_at DESC LIMIT $2 OFFSET $3`, me.ID, spacePageSize, (page-1)*spacePageSize)
+	cs, err := a.memberCollections(r.Context(), currentUser(r).ID, page, spacePageSize)
 	if err != nil {
 		writeJSON(w, fail("获取失败"))
 		return
 	}
-	defer rows.Close()
 	list := []obj{}
-	for rows.Next() {
-		var id int64
-		var title string
-		var rank int
-		if rows.Scan(&id, &title, &rank) == nil {
-			list = append(list, obj{"title": title, "post_id": id, "rank": rank})
-		}
+	for _, c := range cs {
+		list = append(list, obj{"title": c.Title, "post_id": c.PostID, "rank": c.Rank})
 	}
 	writeJSON(w, obj{"success": true, "collections": list})
 }

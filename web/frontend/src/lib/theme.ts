@@ -2,7 +2,7 @@ const root = document.documentElement
 
 function setTheme(theme: 'light' | 'dark'): void {
   root.dataset.theme = theme
-  // Same cookie as the classic interface, so both follow one preference.
+  // The server reads this cookie to render the right theme without a flash.
   document.cookie = `colorscheme=${theme}; path=/; max-age=${365 * 86400}; samesite=lax`
 }
 

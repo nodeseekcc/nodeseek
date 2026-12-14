@@ -588,40 +588,83 @@ func excerpt(md string, n int) string {
 	return s
 }
 
-func (a *App) apiListComments(w http.ResponseWriter, r *http.Request) {
-	ctx := r.Context()
-	me := currentUser(r)
-	uid := int64(queryInt(r, "uid", 0))
-	page := queryInt(r, "page", 1)
-	if page < 1 {
-		page = 1
-	}
+type spaceComment struct {
+	PostID int64
+	Title  string
+	Rank   int
+	Floor  int
+	Text   string
+}
+
+// memberComments lists a member's replies, newest first; limit+1 rows tell
+// the caller whether there is another page.
+func (a *App) memberComments(ctx context.Context, me *Member, uid int64, page, limit int) ([]spaceComment, error) {
 	args := []any{uid}
 	vis := visibilitySQL(me, &args)
 	if me == nil || (me.ID != uid && !me.Admin()) {
 		vis += ` AND NOT c.pending`
 	}
-	args = append(args, spacePageSize, (page-1)*spacePageSize)
+	args = append(args, limit, (page-1)*spacePageSize)
 	rows, err := a.db.Query(ctx, fmt.Sprintf(`SELECT p.id, p.title, p.rank, c.floor, c.markdown, c.hidden FROM comments c
 		JOIN posts p ON p.id=c.post_id WHERE c.member_id=$1 AND c.floor>0 AND NOT c.deleted AND NOT p.deleted %s
 		ORDER BY c.id DESC LIMIT $%d OFFSET $%d`, vis, len(args)-1, len(args)), args...)
 	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	list := []spaceComment{}
+	for rows.Next() {
+		var c spaceComment
+		var md string
+		var hidden bool
+		if rows.Scan(&c.PostID, &c.Title, &c.Rank, &c.Floor, &md, &hidden) == nil {
+			if !hidden {
+				c.Text = a.commentSnippet(md, 80)
+			}
+			list = append(list, c)
+		}
+	}
+	return list, rows.Err()
+}
+
+var nsappTextRe = regexp.MustCompile(`nsapp://([a-z-]+)\S*`)
+
+// commentSnippet is the plain-text start of a reply, for lists.
+func (a *App) commentSnippet(md string, n int) string {
+	h, err := a.md.Render(md)
+	if err != nil {
+		return excerpt(md, n)
+	}
+	s := nsappTextRe.ReplaceAllStringFunc(snippetText(h), func(m string) string {
+		switch nsappTextRe.FindStringSubmatch(m)[1] {
+		case "vote":
+			return "[投票]"
+		case "stardust-receive":
+			return "[星辰请求]"
+		}
+		return ""
+	})
+	s = strings.Join(strings.Fields(s), " ")
+	if utf8.RuneCountInString(s) > n {
+		s = truncRunes(s, n) + "…"
+	}
+	return s
+}
+
+func (a *App) apiListComments(w http.ResponseWriter, r *http.Request) {
+	uid := int64(queryInt(r, "uid", 0))
+	page := queryInt(r, "page", 1)
+	if page < 1 {
+		page = 1
+	}
+	cs, err := a.memberComments(r.Context(), currentUser(r), uid, page, spacePageSize)
+	if err != nil {
 		writeJSON(w, fail("获取失败"))
 		return
 	}
-	defer rows.Close()
 	list := []obj{}
-	for rows.Next() {
-		var pid int64
-		var title, md string
-		var rank, floor int
-		var hidden bool
-		if rows.Scan(&pid, &title, &rank, &floor, &md, &hidden) == nil {
-			if hidden {
-				md = ""
-			}
-			list = append(list, obj{"post_id": pid, "title": title, "rank": rank, "floor_id": floor, "text": excerpt(md, 45)})
-		}
+	for _, c := range cs {
+		list = append(list, obj{"post_id": c.PostID, "title": c.Title, "rank": c.Rank, "floor_id": c.Floor, "text": c.Text})
 	}
 	writeJSON(w, obj{"success": true, "comments": list})
 }

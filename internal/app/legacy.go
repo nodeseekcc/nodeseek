@@ -30,7 +30,7 @@ func (a *App) legacyTopic(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if err != nil {
-		http.NotFound(w, r)
+		a.notFound(w, r)
 		return
 	}
 	floor := 0
@@ -53,7 +53,7 @@ func (a *App) legacyTopic(w http.ResponseWriter, r *http.Request) {
 func (a *App) legacyUser(w http.ResponseWriter, r *http.Request) {
 	m, err := a.memberByName(r.Context(), chi.URLParam(r, "name"))
 	if err != nil || m == nil {
-		http.NotFound(w, r)
+		a.notFound(w, r)
 		return
 	}
 	http.Redirect(w, r, "/space/"+itoa(m.ID), http.StatusMovedPermanently)

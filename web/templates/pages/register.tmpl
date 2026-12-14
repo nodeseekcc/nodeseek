@@ -2,13 +2,13 @@
 {{define "main"}}<section class="card auth-card">
 <h1>注册 {{.Site.Name}}</h1>
 {{if .User}}<p class="hint">你已登录为 {{.User.Name}}。<a href="/">返回首页</a></p>{{else}}
-<form class="form" data-auth="register" data-sitekey="{{.Next.Turnstile}}" novalidate>
+<form class="form" data-auth="register" data-sitekey="{{.View.Turnstile}}" novalidate>
 <label class="field"><span>用户名</span><input name="username" autocomplete="username" minlength="2" maxlength="15" required autofocus><small>2–15 位，中文、字母、数字或 -</small></label>
 <label class="field"><span>密码</span><input name="password" type="password" autocomplete="new-password" minlength="6" maxlength="18" required><small>6–18 位，字母、数字或 . _ -</small></label>
 <label class="field"><span>邮箱</span><input name="email" type="email" autocomplete="email" required></label>
-{{if .Next.Turnstile}}<div class="turnstile" aria-label="人机验证"></div>{{end}}
+{{if .View.Turnstile}}<div class="turnstile" aria-label="人机验证"></div>{{end}}
 <div class="field"><label for="rg-code">邮箱验证码</label><div class="input-group"><input id="rg-code" name="captcha" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required><button class="btn" type="button" data-send-code="register">发送验证码</button></div></div>
-<label class="field"><span>邀请码{{if not .Next.InviteRequired}}（选填）{{end}}</span><input name="inviteCode" autocomplete="off"{{if .Next.InviteRequired}} required{{end}}></label>
+<label class="field"><span>邀请码{{if not .View.InviteRequired}}（选填）{{end}}</span><input name="inviteCode" autocomplete="off"{{if .View.InviteRequired}} required{{end}}></label>
 <label class="check"><input type="checkbox" name="agree" required> 我已阅读并同意<a href="/termsofservice" target="_blank">服务条款</a></label>
 <p class="form-error" role="alert" hidden></p>
 <button class="btn btn-primary btn-block" type="submit">注册</button>

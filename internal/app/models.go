@@ -159,8 +159,6 @@ func truncRunes(s string, n int) string {
 	return string(r[:n])
 }
 
-func strPtr(s string) *string { return &s }
-
 func derefStr(p *string) string {
 	if p == nil {
 		return ""

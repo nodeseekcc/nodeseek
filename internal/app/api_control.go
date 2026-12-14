@@ -63,6 +63,7 @@ var controlResources = []resource{
 		path: "promotions", table: "promotions", key: "id", order: "sort, id",
 		fields: []field{{"title", fString, true, 64}, {"target", fURL, true, 512}, {"img", fURL, true, 512},
 			{"sort", fInt, false, 0}, {"enabled", fBool, false, 0}},
+		onWrite: func(a *App) { a.rdb.Del(context.Background(), "cache:promotions") },
 	},
 	{
 		path: "categories", table: "categories", key: "key", keyText: true, order: "sort, key",

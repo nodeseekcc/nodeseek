@@ -1,6 +1,6 @@
 {{define "shellClass"}} shell-single shell-wide{{end}}{{define "sidebar"}}{{/* none */}}{{""}}{{end}}
-{{define "main"}}{{$s := .Next.Settings}}{{$m := $s.Me}}<div class="settings">
-<nav class="settings-nav" aria-label="设置分类"><a href="#profile">个人资料</a><a href="#home">首页版块</a><a href="#security">账号安全</a><a href="#blocked">屏蔽列表</a></nav>
+{{define "main"}}{{$s := .View.Settings}}{{$m := $s.Me}}<div class="settings">
+<nav class="settings-nav" aria-label="设置分类"><a href="#profile">个人资料</a><a href="#home">首页版块</a><a href="#security">账号安全</a><a href="#appearance">外观</a><a href="#blocked">屏蔽列表</a></nav>
 <div class="settings-main">
 <h1 class="visually-hidden">设置</h1>
 <section class="card" id="profile" aria-labelledby="h-profile"><div class="card-head"><h2 id="h-profile">个人资料</h2><a class="btn btn-sm" href="/space/{{$m.ID}}">查看主页</a></div>
@@ -27,23 +27,23 @@
 <section class="card" id="security" aria-labelledby="h-security"><div class="card-head"><h2 id="h-security">账号安全</h2></div>
 <div class="setting-rows">
 <div class="setting-row"><div><b>邮箱</b><p class="hint">{{with $s.Email}}{{.}}{{else}}未绑定邮箱{{end}}</p></div><button class="btn btn-sm" type="button" data-toggle="email-form">{{if $s.Email}}更换{{else}}绑定{{end}}</button></div>
-<form class="form setting-sub" id="email-form" data-sitekey="{{$.Next.Turnstile}}" data-setting="email" hidden novalidate>
+<form class="form setting-sub" id="email-form" data-sitekey="{{$.View.Turnstile}}" data-setting="email" hidden novalidate>
 <label class="field"><span>新邮箱</span><input name="email" type="email" autocomplete="email" required></label>
 <div class="field"><label for="ce-code">邮箱验证码</label><div class="input-group"><input id="ce-code" name="captcha" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><button class="btn" type="button" data-send-code="email">发送验证码</button></div></div>
 <label class="field"><span>当前密码</span><input name="password" type="password" autocomplete="current-password"></label>
-{{if $.Next.Turnstile}}<div class="turnstile"></div>{{end}}
+{{if $.View.Turnstile}}<div class="turnstile"></div>{{end}}
 <p class="form-error" role="alert" hidden></p>
 <div class="form-actions"><button class="btn btn-primary" type="submit">确认更换</button></div>
 </form>
 
 <div class="setting-row"><div><b>密码</b><p class="hint">修改后其他设备上的登录会失效</p></div><button class="btn btn-sm" type="button" data-toggle="password-form">修改</button></div>
-<form class="form setting-sub" id="password-form" data-sitekey="{{$.Next.Turnstile}}" data-setting="password" hidden novalidate>
+<form class="form setting-sub" id="password-form" data-sitekey="{{$.View.Turnstile}}" data-setting="password" hidden novalidate>
 <div class="seg" role="radiogroup" aria-label="验证方式"><label><input type="radio" name="via" value="old" checked> 使用原密码</label>{{if $s.Email}}<label><input type="radio" name="via" value="email"> 使用邮箱验证码</label>{{end}}</div>
 <label class="field" data-via="old"><span>原密码</span><input name="oldPassword" type="password" autocomplete="current-password"></label>
 <div class="field" data-via="email" hidden><label for="cp-code">邮箱验证码（发送到 {{$s.Email}}）</label><div class="input-group"><input id="cp-code" name="captcha" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><button class="btn" type="button" data-send-code="password">发送验证码</button></div></div>
 <label class="field"><span>新密码</span><input name="password" type="password" autocomplete="new-password"><small>6–18 位字母、数字或 . _ -</small></label>
 <label class="field"><span>确认新密码</span><input name="password2" type="password" autocomplete="new-password"></label>
-{{if $.Next.Turnstile}}<div class="turnstile" data-via="email" hidden></div>{{end}}
+{{if $.View.Turnstile}}<div class="turnstile" data-via="email" hidden></div>{{end}}
 <p class="form-error" role="alert" hidden></p>
 <div class="form-actions"><button class="btn btn-primary" type="submit">修改密码</button></div>
 </form>
@@ -58,11 +58,20 @@
 <div class="form-actions"><button class="btn btn-primary" type="submit">{{if $m.OTPEnabled}}关闭两步验证{{else}}下一步{{end}}</button></div>
 </form>
 
-<div class="setting-row"><div><b>Telegram</b><p class="hint">{{if $m.TelegramID}}已绑定{{else}}未绑定{{end}}{{if $s.TGEnabled}} · 绑定后可通过 Telegram 接收通知{{end}}</p></div>{{if $s.TGEnabled}}<a class="btn btn-sm" href="/setting?ui=classic">在旧版中设置</a>{{end}}</div>
+<div class="setting-row"><div><b>Telegram</b><p class="hint">{{if $m.TelegramID}}已绑定{{with $s.TGName}} {{.}}{{end}}{{else}}未绑定{{end}}{{if $s.TGEnabled}} · 绑定后可通过 Telegram 接收通知{{else}} · 本站未配置 Telegram 机器人{{end}}</p></div>{{if $s.TGEnabled}}{{if $m.TelegramID}}<button class="btn btn-sm" type="button" data-telegram="unbind">解除绑定</button>{{else}}<button class="btn btn-sm" type="button" data-telegram="bind">绑定</button>{{end}}{{end}}</div>
 
 <div class="setting-row"><div><b>登录记录</b><p class="hint">最近的登录 IP 和时间</p></div><button class="btn btn-sm" type="button" data-history>查看</button></div>
 <div class="setting-sub" id="history" hidden><ul class="history-list"></ul></div>
 </div></section>
+
+<section class="card" id="appearance" aria-labelledby="h-appearance"><div class="card-head"><h2 id="h-appearance">外观</h2></div>
+<div class="card-body form">
+{{with $s.Festive}}<label class="check"><input type="checkbox" data-pref="enable_festivous_style"{{if .}} checked{{end}}> 显示节日装饰</label>{{end}}
+<form class="form" data-setting="style" novalidate>
+<label class="field"><span>自定义样式（CSS）</span><textarea name="style" rows="8" spellcheck="false" class="code-input" placeholder="/* 只对你自己生效 */"{{if not $s.CanStyle}} disabled{{end}}>{{$s.Style}}</textarea><small>{{if $s.CanStyle}}只对你自己生效，最多 64 KB。保存后刷新页面查看效果；样式出错时可以清空后保存。{{else}}等级达到 Lv2 后可以使用自定义样式。{{end}}</small></label>
+<p class="form-error" role="alert" hidden></p>
+{{if $s.CanStyle}}<div class="form-actions"><button class="btn btn-primary" type="submit">保存样式</button></div>{{end}}
+</form></div></section>
 
 <section class="card" id="blocked" aria-labelledby="h-blocked"><div class="card-head"><h2 id="h-blocked">屏蔽列表</h2></div>
 <div class="card-body form">

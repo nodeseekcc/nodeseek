@@ -1,0 +1,9 @@
+{{define "shellClass"}} shell-single{{end}}{{define "sidebar"}}{{/* none */}}{{""}}{{end}}
+{{define "main"}}{{with .Data}}<section class="card notice-card">
+<h1>即将离开 {{$.Site.Name}}</h1>
+{{if .Valid}}<p class="hint">下面的链接不属于本站，请注意保护账号和财产安全。</p>
+<p class="jump-url">{{.URL}}</p>
+<div class="notice-actions"><a class="btn btn-primary" href="{{.URL}}" rel="noopener external nofollow noreferrer">继续访问 {{.Host}}</a><a class="btn" href="/">返回首页</a></div>
+{{else}}<p class="hint">跳转地址无效。</p>
+<div class="notice-actions"><a class="btn" href="/">返回首页</a></div>{{end}}
+</section>{{end}}{{end}}

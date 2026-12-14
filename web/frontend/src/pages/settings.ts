@@ -232,6 +232,72 @@ function blocked(): void {
   })
 }
 
+declare global {
+  interface Window {
+    Telegram?: { Login: { auth(opts: { bot_id: string; request_access?: string }, cb: (user: Record<string, unknown> | false) => void): void } }
+  }
+}
+
+/** Loads Telegram's login widget and asks the user to authorize the bot. */
+async function telegramAuth(botId: string): Promise<Record<string, unknown>> {
+  if (!window.Telegram) {
+    await new Promise<void>((resolve, reject) => {
+      const s = document.createElement('script')
+      s.src = 'https://telegram.org/js/telegram-widget.js?22'
+      s.onload = () => resolve()
+      s.onerror = () => reject(new Error('无法加载 Telegram 组件，请检查网络'))
+      document.head.append(s)
+    })
+  }
+  return new Promise((resolve, reject) => {
+    window.Telegram!.Login.auth({ bot_id: botId, request_access: 'write' }, (user) => (user ? resolve(user) : reject(new Error('未完成 Telegram 授权'))))
+  })
+}
+
+function telegram(): void {
+  const btn = $<HTMLButtonElement>('[data-telegram]')
+  if (!btn) return
+  btn.addEventListener('click', () =>
+    busy(btn, async () => {
+      try {
+        if (btn.dataset.telegram === 'unbind') {
+          if (!confirm('解除绑定后将不再通过 Telegram 接收通知，确定吗？')) return
+          await api('/api/account/unbind-telegram', {})
+          toast('已解除绑定')
+        } else {
+          const { botId } = await api('/api/telegram/botid')
+          await api('/api/account/bind-telegram', await telegramAuth(String(botId)))
+          toast('绑定成功')
+        }
+        setTimeout(() => location.reload(), 800)
+      } catch (e) {
+        toast(errText(e), 'error')
+      }
+    }),
+  )
+}
+
+function appearance(): void {
+  const festive = $<HTMLInputElement>('[data-pref=enable_festivous_style]')
+  festive?.addEventListener('change', async () => {
+    try {
+      await api('/api/preference/set', { enable_festivous_style: festive.checked })
+      const st = document.getElementById('festive-css') as HTMLStyleElement | null
+      if (st) st.disabled = !festive.checked
+      toast(festive.checked ? '已显示节日装饰' : '已隐藏节日装饰')
+    } catch (e) {
+      festive.checked = !festive.checked
+      toast(errText(e), 'error')
+    }
+  })
+  const form = $<HTMLFormElement>('form[data-setting=style]')
+  if (!form) return
+  onSubmit(form, async () => {
+    await api('/api/style', { style: (form.elements.namedItem('style') as HTMLTextAreaElement).value })
+    toast('样式已保存，刷新页面后生效')
+  })
+}
+
 export function initSettings(): void {
   profile()
   home()
@@ -239,6 +305,8 @@ export function initSettings(): void {
   email()
   password()
   otp()
+  telegram()
   history()
+  appearance()
   blocked()
 }
