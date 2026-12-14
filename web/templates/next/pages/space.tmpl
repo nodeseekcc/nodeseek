@@ -1,0 +1,14 @@
+{{define "main"}}{{$pv := .Next.Profile}}{{$m := $pv.Member}}
+<section class="card">
+<div class="profile-head"><img class="avatar" src="/avatar/{{$m.ID}}.png" alt="" width="80" height="80">
+<div><h1>{{$m.Name}}</h1><div class="topic-meta"><span class="badge badge-brand">Lv{{$pv.Level}}</span>{{range $m.Roles}}<span class="badge role-{{.Name}}">{{.DisplayText}}</span>{{end}}<span>加入于 <time datetime="{{iso $m.CreatedAt}}">{{date $m.CreatedAt}}</time></span></div>{{with $m.Bio}}<p class="bio">{{.}}</p>{{end}}</div></div>
+<div class="profile-stats"><span><b>{{$m.NPost}}</b>主题</span><span><b>{{$m.NComment}}</b>回复</span><span><b>{{$m.NFans}}</b>粉丝</span><span><b>{{$m.NFollows}}</b>关注</span><span><b>{{$m.Coin}}</b>鸡腿</span><span><b>{{$m.Stardust}}</b>星辰</span></div>
+<nav class="tabs" aria-label="主页内容"><a href="/space/{{$m.ID}}" aria-current="page">主题</a></nav>
+</section>
+{{with $pv.Readme}}<section class="card card-body prose" style="margin-top:16px" aria-label="个人介绍">{{.}}</section>{{end}}
+<section class="card topic-list" style="margin-top:16px" aria-label="{{$m.Name}} 的主题">
+{{if $m.HideAll}}<p class="empty">该用户的内容已隐藏</p>{{else}}{{range $pv.Posts}}{{template "topic" .}}
+{{else}}<p class="empty">还没有发表主题</p>
+{{end}}{{end}}</section>
+{{template "pager" $pv.Pager}}
+{{end}}

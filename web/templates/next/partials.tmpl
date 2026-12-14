@@ -1,0 +1,53 @@
+{{define "catnavBar"}}<nav class="cat-nav" aria-label="版块"><div class="container"><ul>
+<li><a href="/"{{if and (eq .PageType "list") (not .CurrentCategory)}} aria-current="page"{{end}}>全部</a></li>
+{{range .NavCategories}}<li><a href="/categories/{{.Key}}"{{if eq .Key $.CurrentCategory}} aria-current="page"{{end}}>{{.CnText}}</a></li>
+{{end}}<li><a href="/award"{{if eq .PageType "award"}} aria-current="page"{{end}}>精华</a></li>
+</ul></div></nav>{{end}}
+
+{{define "sidebarDefault"}}<aside class="sidebar" aria-label="侧栏">
+{{if .User}}<section class="card card-body">
+<div class="user-card"><img class="avatar" src="/avatar/{{.User.ID}}.png" alt="" width="48" height="48"><div><strong><a href="/space/{{.User.ID}}">{{.User.Name}}</a></strong><span class="level">Lv{{.User.Rank}} · 鸡腿 {{.User.Coin}} · 星辰 {{.User.Stardust}}</span></div></div>
+<div class="stat-grid"><a href="/space/{{.User.ID}}"><b>{{.User.NPost}}</b><span>主题</span></a><a href="/space/{{.User.ID}}#/comments"><b>{{.User.NComment}}</b><span>回复</span></a><a href="/fans"><b>{{.User.NFans}}</b><span>粉丝</span></a></div>
+</section>
+<nav class="card card-body side-links" aria-label="我的">
+<a href="/new-discussion">发布主题</a><a href="/notification">通知{{with .Next.Unread}}<span class="badge badge-brand">{{.}}</span>{{end}}</a><a href="/progress">每日签到</a><a href="/credit">鸡腿账簿</a><a href="/setting">设置</a>
+</nav>
+{{else}}<section class="card card-body welcome">
+<h2 class="visually-hidden">欢迎</h2>
+<p>{{.Next.SiteDesc}}</p>
+<div class="actions"><a class="btn" href="/signIn.html">登录</a><a class="btn btn-primary" href="/register.html">注册</a></div>
+</section>
+{{end}}{{with .Next.Featured}}<section class="card">
+<div class="card-head"><h2>推荐阅读</h2></div>
+<ul class="card-body side-list">{{range .}}<li><a href="{{.TitleLink}}">{{.TitleText}}</a></li>{{end}}</ul>
+</section>
+{{end}}{{with .LeftCategories}}<nav class="card" aria-label="全部版块">
+<div class="card-head"><h2>版块</h2></div>
+<div class="card-body cat-grid">{{range .}}<a href="/categories/{{.Key}}"{{if eq .Key $.CurrentCategory}} aria-current="page"{{end}}>{{.CnText}}</a>{{end}}</div>
+</nav>
+{{end}}{{with .Stats}}<section class="card">
+<div class="card-head"><h2>社区</h2><span class="badge">{{.MemberCount}} 位成员</span></div>
+<ul class="card-body side-list">{{range .NewMembersA}}<li>欢迎新成员 <a href="/space/{{.ID}}">{{.Name}}</a></li>{{end}}{{range .NewMembersB}}<li>欢迎新成员 <a href="/space/{{.ID}}">{{.Name}}</a></li>{{end}}</ul>
+</section>
+{{end}}</aside>{{end}}
+
+{{define "topic"}}<article class="topic{{if .Pinned}} is-pinned{{end}}{{if .Blocked}} is-blocked{{end}}">
+<a href="/space/{{.OP.ID}}" tabindex="-1" aria-hidden="true"><img class="avatar" src="/avatar/{{.OP.ID}}.png" alt="" width="40" height="40" loading="lazy" decoding="async"></a>
+<div>
+<h2 class="topic-title"><a href="/post-{{.ID}}-1"{{with .Target}} target="{{.}}" rel="noopener"{{end}}>{{.Title}}</a>{{if .Pinned}}<span class="badge badge-brand">置顶</span>{{end}}{{if .Award}}<span class="badge badge-award">精华</span>{{end}}{{if .Locked}}<span class="badge">已锁定</span>{{end}}{{if eq .Rank 255}}<span class="badge badge-warn">私有</span>{{else if gt .Rank 0}}<span class="badge badge-warn" title="需要 Lv{{.Rank}} 才能阅读">Lv{{.Rank}}</span>{{end}}</h2>
+<div class="topic-meta"><a href="/space/{{.OP.ID}}">{{.OP.Name}}</a><span class="sep"></span><a href="/categories/{{.Category.Key}}">{{.Category.CnText}}</a><span class="sep"></span>{{if gt .Replies 0}}<span><a href="/space/{{.LastCommenter.ID}}">{{.LastCommenter.Name}}</a> 回复于 <time datetime="{{.LastCommentISO}}" title="{{.LastCommentFormatted}}" data-rel>{{rel .LastCommentISO}}</time></span>{{else}}<time datetime="{{.LastCommentISO}}" title="{{.LastCommentFormatted}}" data-rel>{{rel .LastCommentISO}}</time>{{end}}</div>
+</div>
+<div class="topic-stats"><span class="views" title="浏览"><svg class="icon icon-sm"><use href="#i-eye"/></svg>{{num .Views}}</span><a class="reply-count" href="{{.LastCommentLink}}" title="{{.Replies}} 条回复，跳到最新回复" aria-label="{{.Replies}} 条回复">{{.Replies}}</a></div>
+</article>{{end}}
+
+{{define "pager"}}{{if and . (or .Prev .Next)}}<nav class="pager" aria-label="分页">{{with .Prev}}<a href="{{.}}" rel="prev" aria-label="上一页">‹</a>{{end}}{{with .First}}<a href="{{.URL}}">{{.N}}</a><span class="gap">…</span>{{end}}{{range .Pages}}<a href="{{.URL}}"{{if .Cur}} aria-current="page"{{end}}>{{.N}}</a>{{end}}{{with .Last}}<span class="gap">…</span><a href="{{.URL}}">{{.N}}</a>{{end}}{{with .Next}}<a href="{{.}}" rel="next" aria-label="下一页">›</a>{{end}}</nav>{{end}}{{end}}
+
+{{define "floor"}}{{$f := .F}}<div class="floor{{if $f.Blocked}} is-blocked{{end}}" id="{{$f.Floor}}" data-comment-id="{{$f.ID}}">
+<a href="/space/{{$f.Poster.ID}}" tabindex="-1" aria-hidden="true"><img class="avatar" src="/avatar/{{$f.Poster.ID}}.png" alt="" width="44" height="44" loading="lazy" decoding="async"></a>
+<div class="floor-body">
+<div class="floor-head"><a class="author" href="/space/{{$f.Poster.ID}}">{{$f.Poster.Name}}</a>{{if $f.IsOP}}<span class="badge badge-op">楼主</span>{{end}}{{range $f.Poster.Roles}}<span class="badge role-{{.Name}}">{{.DisplayText}}</span>{{end}}{{if $f.Pinned}}<span class="badge badge-brand">置顶</span>{{end}}{{if $f.Hot}}<span class="badge badge-warn">热门</span>{{end}}<time datetime="{{$f.CreatedISO}}" title="{{$f.CreatedFormatted}}" data-rel>{{rel $f.CreatedISO}}</time>{{if $f.Edited}}<span title="{{$f.EditedFormatted}}{{with $f.EditedBy}} 由 {{.}}{{end}} 编辑">已编辑</span>{{end}}{{if $f.Floor}}<a class="floor-no" href="#{{$f.Floor}}">#{{$f.Floor}}</a>{{end}}</div>
+<div class="prose">{{$f.HTML}}</div>
+{{with $f.Signature}}<div class="signature prose">{{.}}</div>
+{{end}}{{with .R}}<div class="floor-foot"><span class="reaction{{if .Liked}} on{{end}}" title="点赞"><svg class="icon icon-sm"><use href="#i-thumbs-up"/></svg>{{.LikeCount}}</span><span class="reaction{{if .Disliked}} on{{end}}" title="点踩"><svg class="icon icon-sm"><use href="#i-thumbs-down"/></svg>{{.DislikeCount}}</span>{{if .UpvoteCount}}<span class="reaction{{if .Upvoted}} on{{end}}" title="星辰"><svg class="icon icon-sm"><use href="#i-star"/></svg>{{.UpvoteCount}}</span>{{end}}</div>
+{{end}}</div>
+</div>{{end}}

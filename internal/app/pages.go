@@ -50,6 +50,10 @@ func (a *App) pageSpace(w http.ResponseWriter, r *http.Request) {
 		expressNotFound(w, r)
 		return
 	}
+	if a.nextUI(r) {
+		a.pageSpaceNext(w, r, uid)
+		return
+	}
 	p := a.newPage(r, "space", a.cfg.SiteName+"-用户空间")
 	p.MountID, p.MountSlot = "user-space-mount", 1
 	if profile, err := a.nsAvailableProfile(r.Context(), uid); err == nil {

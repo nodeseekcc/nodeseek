@@ -35,6 +35,8 @@ type App struct {
 
 	embeddedTemplates fs.FS
 	tpl               map[string]*template.Template
+	tplNext           map[string]*template.Template // nil when the next UI is not built
+	nextAssets        *nextAssets
 	site              *SiteInfo
 
 	catMu   sync.RWMutex
@@ -71,6 +73,7 @@ func New(cfg *config.Config, db *pgxpool.Pool, rdb *redis.Client, md *markdown.R
 		return nil, err
 	}
 	a.tpl = tpl
+	a.initNext()
 	a.site = &SiteInfo{
 		Name: cfg.SiteName, Host: cfg.SiteHost, Twitter: cfg.Twitter,
 		HeadExtra: template.HTML(cfg.HeadExtra), BodyExtra: template.HTML(cfg.BodyExtra),
@@ -158,6 +161,7 @@ func (a *App) Handler() http.Handler {
 	r.Use(a.recoverer)
 	r.Use(a.ipBanMiddleware)
 	r.Use(a.sessionMiddleware)
+	r.Use(a.uiToggle)
 
 	// static files
 	pub := http.Dir(a.cfg.PublicDir)

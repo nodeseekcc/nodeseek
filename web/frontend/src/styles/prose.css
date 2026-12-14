@@ -1,0 +1,191 @@
+.prose {
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.prose > * + * {
+  margin-top: .75em;
+}
+
+.prose h2,
+.prose h3,
+.prose h4,
+.prose h5,
+.prose h6 {
+  margin-top: 1.2em;
+  line-height: 1.4;
+  font-weight: 650;
+}
+
+.prose h2 { font-size: 1.3em; }
+.prose h3 { font-size: 1.15em; }
+.prose h4,
+.prose h5,
+.prose h6 { font-size: 1em; }
+
+.prose a {
+  color: var(--brand);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--brand) 35%, transparent);
+  text-underline-offset: 2px;
+}
+
+.prose a:hover {
+  text-decoration-color: currentColor;
+}
+
+.prose img {
+  display: inline-block;
+  height: auto;
+  border-radius: 6px;
+  vertical-align: middle;
+}
+
+.prose img.sticker,
+.prose video.sticker {
+  display: inline-block;
+  width: auto;
+  max-width: 100px;
+  max-height: 100px;
+  border-radius: 0;
+  vertical-align: bottom;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.5em;
+}
+
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+
+.prose li + li {
+  margin-top: .25em;
+}
+
+.prose blockquote {
+  margin-left: 0;
+  margin-right: 0;
+  padding: 2px 14px;
+  border-left: 3px solid var(--border-strong);
+  color: var(--text-2);
+  background: var(--surface-2);
+  border-radius: 0 6px 6px 0;
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.prose code {
+  font-family: var(--mono);
+  font-size: .88em;
+  padding: .15em .4em;
+  border-radius: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.prose pre {
+  overflow-x: auto;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  line-height: 1.55;
+}
+
+.prose pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 13.5px;
+}
+
+.prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.prose th,
+.prose td {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+}
+
+.prose th {
+  background: var(--surface-2);
+  font-weight: 600;
+}
+
+.prose details summary {
+  cursor: pointer;
+}
+
+/* GitHub-style alerts */
+.prose .markdown-alert {
+  padding: 8px 14px;
+  border-left: 3px solid var(--alert, var(--brand));
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--alert, var(--brand)) 8%, var(--surface));
+}
+
+.prose .markdown-alert-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--alert, var(--brand));
+}
+
+.prose .markdown-alert-icon {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.prose .markdown-alert-note { --alert: #2563eb; }
+.prose .markdown-alert-tip { --alert: #16a34a; }
+.prose .markdown-alert-important { --alert: #9333ea; }
+.prose .markdown-alert-warning { --alert: #d97706; }
+.prose .markdown-alert-caution { --alert: #dc2626; }
+
+/* highlight.js / chroma token colours */
+.prose .hljs-comment,
+.prose .hljs-quote { color: #6a737d; font-style: italic; }
+.prose .hljs-keyword,
+.prose .hljs-selector-tag,
+.prose .hljs-built_in { color: #d73a49; }
+.prose .hljs-string,
+.prose .hljs-attr,
+.prose .hljs-regexp { color: #032f62; }
+.prose .hljs-number,
+.prose .hljs-literal { color: #005cc5; }
+.prose .hljs-title,
+.prose .hljs-section,
+.prose .hljs-function .hljs-title { color: #6f42c1; }
+.prose .hljs-type,
+.prose .hljs-class .hljs-title { color: #e36209; }
+.prose .hljs-meta { color: #735c0f; }
+.prose .hljs-variable,
+.prose .hljs-template-variable { color: #e36209; }
+
+:root[data-theme="dark"] .prose .hljs-comment { color: #8b949e; }
+:root[data-theme="dark"] .prose .hljs-keyword,
+:root[data-theme="dark"] .prose .hljs-selector-tag,
+:root[data-theme="dark"] .prose .hljs-built_in { color: #ff7b72; }
+:root[data-theme="dark"] .prose .hljs-string,
+:root[data-theme="dark"] .prose .hljs-attr,
+:root[data-theme="dark"] .prose .hljs-regexp { color: #a5d6ff; }
+:root[data-theme="dark"] .prose .hljs-number,
+:root[data-theme="dark"] .prose .hljs-literal { color: #79c0ff; }
+:root[data-theme="dark"] .prose .hljs-title,
+:root[data-theme="dark"] .prose .hljs-section { color: #d2a8ff; }
+:root[data-theme="dark"] .prose .hljs-type,
+:root[data-theme="dark"] .prose .hljs-variable { color: #ffa657; }

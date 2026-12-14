@@ -1,0 +1,66 @@
+{{define "layout"}}<!DOCTYPE html>
+<html lang="zh-CN"{{with .Next.Theme}} data-theme="{{.}}"{{end}}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Next.SEO.Title}}</title>
+<meta name="description" content="{{.Next.SEO.Description}}">
+{{with .Next.SEO.Robots}}<meta name="robots" content="{{.}}">
+{{end}}<link rel="canonical" href="{{.Next.SEO.Canonical}}">
+{{with .Next.SEO.Prev}}<link rel="prev" href="{{.}}">
+{{end}}{{with .Next.SEO.NextURL}}<link rel="next" href="{{.}}">
+{{end}}<meta name="theme-color" content="#2563EB">
+<link rel="icon" type="image/svg+xml" href="/static/image/brand/icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/image/brand/icon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/image/brand/apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="{{.Site.Name}}" href="{{.Site.RSSURL}}">
+<meta property="og:site_name" content="{{.Site.Name}}">
+<meta property="og:type" content="{{.Next.SEO.OGType}}">
+<meta property="og:title" content="{{.Next.SEO.Title}}">
+<meta property="og:description" content="{{.Next.SEO.Description}}">
+<meta property="og:url" content="{{.Next.SEO.Canonical}}">
+<meta property="og:image" content="{{.Next.SEO.OGImage}}">
+<meta property="og:locale" content="zh_CN">
+{{with .Next.SEO.Published}}<meta property="article:published_time" content="{{.}}">
+{{end}}{{with .Next.SEO.Section}}<meta property="article:section" content="{{.}}">
+{{end}}<meta name="twitter:card" content="summary">
+{{with .Site.Twitter}}<meta name="twitter:site" content="{{.}}">
+{{end}}{{if not .Next.Theme}}<script>document.documentElement.dataset.theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"</script>
+{{end}}{{range .Next.Assets.CSS}}<link rel="stylesheet" href="{{.}}">
+{{end}}<script type="module" src="{{.Next.Assets.JS}}"></script>
+{{range .Next.SEO.JSONLD}}<script type="application/ld+json">{{.}}</script>
+{{end}}{{.Site.HeadExtra}}
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+{{template "icons"}}
+<div class="preview-bar">你正在使用新版界面（预览） · <a href="?ui=classic">返回旧版</a></div>
+{{template "header" .}}
+{{block "catnav" .}}{{end}}
+<div class="container shell">
+<main id="main">{{block "main" .}}{{end}}</main>
+{{block "sidebar" .}}{{template "sidebarDefault" .}}{{end}}
+</div>
+{{template "footer" .}}
+{{.Site.BodyExtra}}
+</body>
+</html>
+{{end}}
+
+{{define "header"}}<header class="site-header"><div class="container">
+<a class="brand" href="/" aria-label="{{.Site.Name}} 首页"><img class="logo-light" src="/static/image/brand/logo.svg" alt="{{.Site.Name}}" width="147" height="44"><img class="logo-dark" src="/static/image/brand/logo-dark.svg" alt="{{.Site.Name}}" width="147" height="44"></a>
+<form class="header-search" action="/search" role="search"><svg class="icon"><use href="#i-search"/></svg><input type="search" name="q" value="{{.Next.Query}}" placeholder="搜索主题" aria-label="搜索主题" enterkeyhint="search"></form>
+<div class="header-actions">
+<button class="icon-btn search-toggle" type="button" aria-label="搜索"><svg class="icon"><use href="#i-search"/></svg></button>
+<button class="icon-btn theme-toggle" type="button" aria-label="切换深色模式"><svg class="icon icon-sun"><use href="#i-sun"/></svg><svg class="icon icon-moon"><use href="#i-moon"/></svg></button>
+{{if .User}}<a class="icon-btn" href="/new-discussion" aria-label="发布主题" title="发布主题"><svg class="icon"><use href="#i-plus"/></svg></a>
+<a class="icon-btn" href="/notification" aria-label="通知{{with .Next.Unread}}（{{.}} 条未读）{{end}}" title="通知"><svg class="icon"><use href="#i-bell"/></svg>{{with .Next.Unread}}<span class="dot">{{if gt . 99}}99+{{else}}{{.}}{{end}}</span>{{end}}</a>
+<a class="header-avatar" href="/space/{{.User.ID}}" aria-label="我的主页"><img class="avatar" src="/avatar/{{.User.ID}}.png" alt="" width="30" height="30"></a>
+{{else}}<a class="btn" href="/signIn.html">登录</a><a class="btn btn-primary" href="/register.html">注册</a>
+{{end}}</div>
+</div></header>{{end}}
+
+{{define "footer"}}<footer class="site-footer"><div class="container">
+<nav aria-label="站点链接"><a href="/about">关于</a><a href="/termsofservice">服务条款</a><a href="/friends">友情链接</a><a href="/providers">合作商家</a><a href="{{.Site.RSSURL}}">RSS</a>{{with .Site.ContactEmail}}<a href="mailto:{{.}}">联系我们</a>{{end}}</nav>
+<p>© {{.Site.CopyrightStart}}–{{.Year}} {{.Site.Name}}</p>
+</div></footer>{{end}}
