@@ -46,7 +46,11 @@ func main() {
 	if err != nil {
 		log.Fatalf("app: %v", err)
 	}
-	a.StartJobs(ctx)
+	if cfg.BackgroundJobs {
+		a.StartJobs(ctx)
+	} else {
+		log.Print("BACKGROUND_JOBS=false: background jobs are left to the other container")
+	}
 
 	srv := &http.Server{
 		Addr:              cfg.Listen,

@@ -120,7 +120,7 @@ func (a *App) pageStardustPayment(w http.ResponseWriter, r *http.Request) {
 
 func (a *App) robots(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	fmt.Fprintf(w, "User-agent: *\nDisallow: /api/\n\nSitemap: %s/sitemap.xml\n", a.cfg.SiteURL)
+	fmt.Fprintf(w, "User-agent: *\nDisallow: /api/\nDisallow: /switch-ui\n\nSitemap: %s/sitemap.xml\n", a.cfg.SiteURL)
 }
 
 func (a *App) sitemap(w http.ResponseWriter, r *http.Request) {

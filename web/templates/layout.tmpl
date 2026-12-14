@@ -65,7 +65,7 @@
 
 {{define "footer"}}<footer class="site-footer"><div class="container">
 <div class="footer-cols">
-<nav aria-label="站点"><h2>站点</h2><a href="/about">关于</a><a href="/termsofservice">服务条款</a><a href="/friends">友情链接</a><a href="{{.Site.RSSURL}}">RSS</a><a href="/sitemap.xml">Sitemap</a></nav>
+<nav aria-label="站点"><h2>站点</h2><a href="/about">关于</a><a href="/termsofservice">服务条款</a><a href="/friends">友情链接</a><a href="{{.Site.RSSURL}}">RSS</a><a href="/sitemap.xml">Sitemap</a>{{if .Site.UISwitch}}<a href="/switch-ui?to=classic" rel="nofollow">经典界面</a>{{end}}</nav>
 <nav aria-label="商业推广"><h2>商业推广</h2>{{with .Site.ProviderRulePost}}<a href="/post-{{.}}-1">商家申请规则</a>{{end}}{{with .Site.PremiumPost}}<a href="/post-{{.}}-1">Premium Provider</a>{{end}}<a href="/providers">合作商家</a>{{with .Site.AdPost}}<a href="/post-{{.}}-1">广告合作</a>{{end}}</nav>
 {{if or .Site.TelegramChannel .Site.TelegramGroup}}<nav aria-label="其他平台"><h2>其他平台</h2>{{with .Site.TelegramChannel}}<a href="{{.}}" target="_blank" rel="noopener external nofollow">电报频道</a>{{end}}{{with .Site.TelegramGroup}}<a href="{{.}}" target="_blank" rel="noopener external nofollow">电报群组</a>{{end}}</nav>{{end}}
 {{if or .Site.TelegramContact .Site.ContactEmail}}<nav aria-label="联系我们"><h2>联系我们</h2>{{with .Site.TelegramContact}}<a href="{{.}}" target="_blank" rel="noopener external nofollow">Telegram</a>{{end}}{{with .Site.ContactEmail}}<a href="mailto:{{.}}">{{.}}</a>{{end}}</nav>{{end}}

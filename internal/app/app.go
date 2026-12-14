@@ -71,6 +71,7 @@ func New(cfg *config.Config, db *pgxpool.Pool, rdb *redis.Client, md *markdown.R
 		TelegramChannel: cfg.TelegramChannel, TelegramGroup: cfg.TelegramGroup,
 		TelegramContact: cfg.TelegramContact, TelegramHandle: cfg.TelegramHandle,
 		ContactEmail: cfg.ContactEmail, CopyrightStart: cfg.CopyrightStart,
+		UISwitch: cfg.UISwitch,
 	}
 	if cfg.FriendSiteURL != "" && cfg.FriendSiteName != "" {
 		a.site.FriendSite = &FriendSite{URL: cfg.FriendSiteURL, Name: cfg.FriendSiteName, Short: cfg.FriendSiteShort}
@@ -101,6 +102,7 @@ func (a *App) Handler() http.Handler {
 		w.Header().Set("Cache-Control", "public, max-age=2592000")
 		http.ServeFile(w, r, filepath.Join(a.cfg.PublicDir, "static", "image", "brand", "icon-32.png"))
 	})
+	r.Get("/switch-ui", a.switchUI)
 	r.Get("/robots.txt", a.robots)
 	r.Get("/sitemap.xml", a.sitemap)
 	r.Get("/rss.xml", a.rss)

@@ -44,6 +44,19 @@ services:
       - "127.0.0.1:8090:8080"            # local access for debugging only
     restart: unless-stopped
 
+  # Optional classic interface (branch classic) next to the rewritten one.
+  # Enable with COMPOSE_PROFILES=classic and UI_SWITCH=true in .env.
+  app-classic:
+    image: nodeseek-classic:${CLASSIC_TAG:-latest}
+    profiles: [classic]
+    depends_on: [app]   # app runs the migrations and the background jobs
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://nodeseek:${POSTGRES_PASSWORD}@postgres:5432/nodeseek?sslmode=disable
+      REDIS_ADDR: redis:6379
+      BACKGROUND_JOBS: "false"
+    restart: unless-stopped
+
   caddy:
     image: caddy:2-alpine
     depends_on: [app]

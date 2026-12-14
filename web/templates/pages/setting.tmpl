@@ -65,6 +65,7 @@
 </div></section>
 
 <section class="card" id="appearance" aria-labelledby="h-appearance"><div class="card-head"><h2 id="h-appearance">外观</h2></div>
+{{if $.Site.UISwitch}}<div class="setting-rows"><div class="setting-row"><div><b>界面</b><p class="hint">正在使用新版界面。也可以换回原站的经典界面，帖子、账号和设置两边通用，随时可以切换回来。</p></div><a class="btn btn-sm" href="/switch-ui?to=classic&amp;next=/setting" rel="nofollow">使用经典界面</a></div></div>{{end}}
 <div class="card-body form">
 {{with $s.Festive}}<label class="check"><input type="checkbox" data-pref="enable_festivous_style"{{if .}} checked{{end}}> 显示节日装饰</label>{{end}}
 <form class="form" data-setting="style" novalidate>

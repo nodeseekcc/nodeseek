@@ -7,7 +7,7 @@
 | `docker-compose.yml` | Caddy → app → PostgreSQL + Redis。必须在 `.env` 中设置 `SITE_HOST`、`ACME_EMAIL` 和 `POSTGRES_PASSWORD` |
 | `docker-compose.override.yml` | WARP 网关和内部网络 `forum`。与 `docker-compose.yml` 放在同一目录时，`docker compose` 会自动加载 |
 | `warp/` | WARP 网关镜像（`Dockerfile`）和启动脚本（`start.sh`） |
-| `Caddyfile` | 自动 HTTPS、`/uploads/*` 静态文件、真实客户端 IP |
+| `Caddyfile` | 自动 HTTPS、`/uploads/*` 静态文件、真实客户端 IP、按 Cookie 选择界面 |
 | `import-discourse.sh` | 导入 Discourse 数据库备份 |
 
 ## 出站网络与 WARP
@@ -51,6 +51,36 @@ ssh root@服务器 'cd /srv/nodeseek && docker compose up -d --no-deps app'
 ```bash
 docker tag nodeseek:latest nodeseek:rollback
 ```
+
+## 同时提供两套界面
+
+新版界面（`main` 分支）和经典界面（`classic` 分支，原站前端）使用同一套接口和数据库，可以同时运行，由每个用户自己选择：
+
+- `app` 运行新版镜像，负责数据库迁移和后台任务；`app-classic` 运行经典镜像，设置了 `BACKGROUND_JOBS=false`，它产生的浏览量和审核任务经 Redis 交给 `app` 处理。
+- 用户点击页脚或「设置 → 外观」里的切换链接，访问 `/switch-ui?to=classic` 或 `/switch-ui?to=new`，应用设置或清除 Cookie `ui=classic` 后跳回原页面。
+- Caddy 把带 `ui=classic` 的请求转给 `app-classic`，其余请求转给 `app`。搜索引擎不带这个 Cookie，只会收录新版界面。
+- 登录状态保存在共用的 Redis 中，切换界面不需要重新登录。
+
+启用方法：
+
+1. 在本机构建经典镜像并传到服务器：
+
+   ```bash
+   git worktree add ../nodeseek-classic classic
+   docker build -t nodeseek-classic:latest ../nodeseek-classic
+   docker save nodeseek-classic:latest | gzip | ssh root@服务器 'gunzip -c | docker load'
+   ```
+
+2. 在服务器的 `.env` 中加入：
+
+   ```bash
+   UI_SWITCH=true
+   COMPOSE_PROFILES=classic
+   ```
+
+3. 启动：`docker compose up -d`。
+
+两个容器连接同一个数据库。迁移按名称记录，`app` 先启动并执行全部迁移，`app-classic` 只认得其中一部分，看到都已执行就不再改动数据库。因此新版的迁移只能增加表和字段，不能删除或改名经典界面仍在使用的部分。同时影响两边的后端修复需要分别合入两个分支。
 
 ## 备份
 

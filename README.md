@@ -2,7 +2,7 @@
 
 NodeSeek 风格的论坛，使用 Go、PostgreSQL 和 Redis 编写。页面由服务端渲染（`html/template`），前端是少量按页面加载的 TypeScript 模块，用 Vite 构建，不依赖前端框架。
 
-> 想保持原站界面，可以使用 [`classic`](../../tree/classic) 分支：它自带原站的前端打包文件（不在 MIT 许可范围内），接口和数据库与本分支一致，两个分支可以共用同一个数据库。
+> 想保持原站界面，可以使用 [`classic`](../../tree/classic) 分支：它自带原站的前端打包文件（不在 MIT 许可范围内），接口和数据库与本分支一致，两个分支可以共用同一个数据库，也可以同时部署、让用户自己选择界面（见 [deploy/README.md](deploy/README.md#同时提供两套界面)）。
 
 ## 功能
 
@@ -145,6 +145,8 @@ Caddy（HTTPS，自动申请证书）→ app → PostgreSQL + Redis
 | `FRIEND_SITE_NAME` / `FRIEND_SITE_SHORT` / `FRIEND_SITE_URL` | 空 | 版块导航末尾的友站链接 |
 | `ABOUT_POST`、`TERMS_POST`、`PROVIDER_RULE_POST`、`PREMIUM_POST`、`AD_POST` | 原站帖子编号 | 页脚「关于」「服务条款」「商家申请规则」等链接指向的帖子，设为 0 隐藏后三项 |
 | `PAYMENT_ORIGINS` | 空 | 允许打开星辰付款弹窗（`/stardust/payment`）的其他网站，例如 `https://shop.example.com` |
+| `UI_SWITCH` | `false` | 同时部署新版和经典界面时设为 `true`，页面上会显示切换入口，见 [deploy/README.md](deploy/README.md#同时提供两套界面) |
+| `BACKGROUND_JOBS` | `true` | 是否运行后台任务（浏览量写回、搜索索引、AI 审核队列、NodeSeek 同步）。同时部署两套界面时，第二个容器设为 `false` |
 
 站点级设置（附加 CSS、节日 CSS、是否仅限邀请注册、风控和 AI 配置）保存在数据库中，在控制台修改。用户可以在「设置 → 外观」中关闭节日装饰；Lv2 及以上的用户可以添加只对自己生效的自定义 CSS。
 

@@ -30,6 +30,7 @@ type SiteInfo struct {
 	ContactEmail                          string
 	CopyrightStart                        int
 	FriendSite                            *FriendSite
+	UISwitch                              bool
 }
 
 type NewMember struct {
